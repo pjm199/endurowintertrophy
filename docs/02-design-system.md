@@ -56,9 +56,44 @@ All text pairings were checked for WCAG AA. In particular, never use `oro` text 
 | `EventRow` | Calendar row |
 | `Podium` | Top 3 from official results |
 | `DocList` | PDF, external and form links with type icons |
-| `SponsorWall` | Partners grouped by tier |
+| `sponsors/MainSponsor` | Main sponsor: `feature` / `strip` / `lockup` |
+| `sponsors/PartnerGroup`, `sponsors/SponsorSection` | Partner tiers and service providers |
+| `sponsors/FooterSponsors` | Permanent footer recognition |
 | `PhotoSlot` | **Visible placeholder** for a missing real photo, with ID and brief (see `04-content-requests.md`) |
 | `Icon` | Inline SVG icon set |
+
+## Sponsor system
+
+All sponsor data lives in one file: `src/content/sponsors.json`. The schema is in `src/content.config.ts` and the helpers in `src/lib/sponsors.ts`. Every appearance on the site reads from that file.
+
+**Tiers**, in order of prominence:
+- `main`
+- `official`
+- `technical`
+- `supporting`
+- `sponsor` (tier not confirmed, shown as "Sponsor 2026")
+- `supplier` (service role, e.g. timing; listed by name, with no logo)
+
+A tier is only assigned when the organisers have confirmed it. Empty tiers are not rendered.
+
+**Main sponsor placements.** Prominence is graded, so no large block repeats on every page:
+
+| Placement | Component | Where |
+|---|---|---|
+| Lockup "Main sponsor \| logo" | `MainSponsor variant="lockup"` | Home hero (`size="lg"`), event key-facts card |
+| Editorial feature | `MainSponsor variant="feature"` | Home (logo-led, between results and race story), sponsors page (with the real RD4 photo of the Deaneasy flag) |
+| Slim strip | `MainSponsor variant="strip"` | Under the hero of Championship, Calendar, Results |
+| Footer band | `FooterSponsors` | Every page: main sponsor logo, plus the partner names as text |
+| Structured data | `EventView` JSON-LD | `sponsor` on every SportsEvent |
+
+**Partners.**
+- `PartnerGroup` renders a tier as a label column plus a free-flowing row of logos (deliberately not a card grid).
+- `SponsorSection` stacks all tiers plus the service providers.
+- `logoBox()` sizes logos for equal visual *area* per tier, so wide wordmarks and square badges carry similar weight. Only the width is set, so aspect ratios are never distorted. `visual.scale` can fine-tune a logo.
+
+**Surface rule.** Partner logos sit only on light surfaces (`paper`/`calce`). The gold Deaneasy mark is the only logo shown on dark surfaces, which gives the main sponsor its own territory. A logo marked `visual.surface: "any"` is allowed on dark.
+
+**Logo preparation.** Run `node scripts/clean-logo.mjs in.png out.png` to remove a flat white background with clean edges and trim the file. Use `--trim-only` for badges that have their own background (e.g. Nautilus).
 
 ## Time-sensitive UI on a static site
 

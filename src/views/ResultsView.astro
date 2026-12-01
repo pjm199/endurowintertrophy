@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import MainSponsor from '../components/sponsors/MainSponsor.astro';
 import DocList from '../components/DocList.astro';
 import RoundPlate from '../components/RoundPlate.astro';
 import Icon from '../components/Icon.astro';
@@ -41,6 +42,7 @@ const done = eventStates(events).filter((s) => s.state === 'completed');
     }
     crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.results') }]}
   />
+  <MainSponsor variant="strip" lang={lang} />
 
   <section class="surface-paper" aria-labelledby="standings-title">
     <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">

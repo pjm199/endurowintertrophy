@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import MainSponsor from '../components/sponsors/MainSponsor.astro';
 import EventRow from '../components/EventRow.astro';
 import Icon from '../components/Icon.astro';
 import { href, useTranslations } from '../lib/i18n';
@@ -40,6 +41,7 @@ const title = it ? `Calendario ${site.season}` : `${site.season} calendar`;
     }
     crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.calendar') }]}
   />
+  <MainSponsor variant="strip" lang={lang} />
 
   <section class="bg-ink">
     <div class="container-x pb-20 pt-4">

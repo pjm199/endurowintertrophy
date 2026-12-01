@@ -45,7 +45,6 @@ export const site = {
     unlicensed: 80,
     dayLicence: 25,
   },
-  timing: 'EvoData',
 } as const;
 
 /** Season-long standings documents (championship classification after the latest round). */

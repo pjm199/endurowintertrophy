@@ -24,7 +24,12 @@ Full detail in `01-audit.md`, conflict table.
 - **RD5 course:** announced for Friday 4 December 2026. Add `course` to `src/content/events/rd5-riva-trigoso.json`; the "in arrivo" notice then disappears automatically.
 - **RD5 results** after 13 December: PDFs go in `public/documenti/classifiche-2026/`, with `results` and `podiums` added to the event JSON. Final standings go in `src/data/site.ts` → `standings`.
 - **RD4 report publication date** (the site uses 17 Nov 2026).
-- **Sponsors:** website URLs (only Deaneasy has one) and confirmation of tiers ("powered by" / sponsor / timing). Does EvoData have a logo?
+- **Sponsors:**
+  - **Tiers.** Deaneasy is shown as Main Sponsor. The other six (Vittoria, FSA, Switch Components, Damiani Ottica, Nautilus Immobiliare, Newcom) appear as "Sponsor 2026" because no source says which are official, technical or supporting partners. Tell us each one's tier and it's a one-field change in `src/content/sponsors.json`.
+  - **Website URLs** for the six. Only Deaneasy's (https://deaneasy.it/, verified) is known.
+  - **Vector logos (SVG/AI/EPS).** The FSA, Switch Components and Vittoria files are only 251 px wide (the originals on the old site), so they look soft on retina screens. A higher-resolution Nautilus Immobiliare logo would help too.
+  - **Deaneasy:** an approved short description, if the sponsor wants one; the `description` field is ready. Also confirm the wording "Main sponsor" / "powered by Deaneasy" (the old site used "Powered by").
+  - **EvoData:** a logo and URL, if it should appear as more than a text credit.
 - **EvoData:** is there an online live-timing or results page to link to?
 - **Historical archive (2016–2025):** results, champions, photos. This would enable an "Albo d'oro" section; no page exists yet so as not to leave it empty.
 - **Logo in vector format** (SVG/AI/PDF). The current PNG has a dark halo and is low resolution.

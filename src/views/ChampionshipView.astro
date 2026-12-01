@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import MainSponsor from '../components/sponsors/MainSponsor.astro';
 import Icon from '../components/Icon.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import { href, l, useTranslations } from '../lib/i18n';
@@ -77,6 +78,7 @@ const format = it
     }
     crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.championship') }]}
   />
+  <MainSponsor variant="strip" lang={lang} />
 
   <!-- FORMAT -->
   <section class="surface-light topo" aria-labelledby="format-title">

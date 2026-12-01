@@ -41,6 +41,7 @@ The schemas in `src/content.config.ts` validate all content at build time: a wro
   1. Copy the PDFs into `public/documenti/classifiche-2026/`.
   2. Add `results` and `podiums` to the event JSON.
   3. Update `standings` in `site.ts`.
+- **Sponsors:** edit `src/content/sponsors.json` only (name, logo, url, tier, order, optional description and visual settings). Home, the sponsors page, event pages, championship pages and the footer update automatically. Clean new logos first with `node scripts/clean-logo.mjs`.
 - **Course published:** fill `course` in the event JSON.
 - **New season:**
   1. Add event JSONs with `"season": 2027`.

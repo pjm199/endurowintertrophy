@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
-import SponsorWall from '../components/SponsorWall.astro';
+import MainSponsor from '../components/sponsors/MainSponsor.astro';
+import SponsorSection from '../components/sponsors/SponsorSection.astro';
 import Icon from '../components/Icon.astro';
 import { href, useTranslations } from '../lib/i18n';
 import { getEvents } from '../lib/events';
@@ -49,11 +50,15 @@ const assets = it
     lede={it ? 'Le aziende che rendono possibile ogni tappa.' : 'The companies that make every round possible.'}
     crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.sponsors') }]}
   />
-  <section class="surface-paper">
-    <div class="container-x py-16 md:py-24">
-      <SponsorWall lang={lang} />
+  <div class="surface-paper">
+    <div class="container-x py-12 md:py-20">
+      <MainSponsor variant="feature" photo lang={lang} />
+      <section aria-labelledby="partners-title" class="mt-20 md:mt-28">
+        <h2 id="partners-title" class="display display-md">{it ? 'Partner e sponsor' : 'Partners & sponsors'}</h2>
+        <SponsorSection lang={lang} class="mt-10" />
+      </section>
     </div>
-  </section>
+  </div>
   <section class="topo bg-ink" aria-labelledby="become-title">
     <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
       <div class="lg:col-span-5">

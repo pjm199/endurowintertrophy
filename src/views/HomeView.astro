@@ -9,7 +9,8 @@ import SectionHead from '../components/SectionHead.astro';
 import SeasonProfile from '../components/SeasonProfile.astro';
 import Podium from '../components/Podium.astro';
 import DocList from '../components/DocList.astro';
-import SponsorWall from '../components/SponsorWall.astro';
+import MainSponsor from '../components/sponsors/MainSponsor.astro';
+import SponsorSection from '../components/sponsors/SponsorSection.astro';
 import RoundPlate from '../components/RoundPlate.astro';
 import { href, l, useTranslations } from '../lib/i18n';
 import { getEvents, nextEvent, lastCompleted, registrationOpen, roundLabel } from '../lib/events';
@@ -146,6 +147,7 @@ const eventsLd = events.map((e) => ({
             )
           }
         </p>
+        <MainSponsor variant="lockup" tone="dark" size="lg" lang={lang} class="mt-8 self-start" />
         <div class="mt-8 hidden flex-wrap gap-3 sm:flex">
           <a href={href('calendar', lang)} class="btn btn-ghost">
             {t('nav.calendar')} {site.season}
@@ -310,6 +312,13 @@ const eventsLd = events.map((e) => ({
     )
   }
 
+  <!-- ============ MAIN SPONSOR ============ -->
+  <div class="surface-light">
+    <div class="container-x py-16 md:py-20">
+      <MainSponsor variant="feature" lang={lang} />
+    </div>
+  </div>
+
   <!-- ============ STORY / MEDIA ============ -->
   <section class="overflow-hidden bg-ink" aria-labelledby="story-title">
     <div class="container-x py-20 md:py-28">
@@ -434,9 +443,7 @@ const eventsLd = events.map((e) => ({
         size="md"
         action={{ label: it ? 'Diventa partner' : 'Become a partner', href: href('sponsors', lang) }}
       />
-      <div class="mt-12">
-        <SponsorWall lang={lang} />
-      </div>
+      <SponsorSection lang={lang} class="mt-12" />
     </div>
   </section>
 

@@ -1,10 +1,10 @@
 [
-  { "id": "deaneasy", "name": "Deaneasy", "tier": "powered-by", "logo": "../assets/sponsors/deaneasy.png", "url": "https://deaneasy.it/", "order": 1 },
-  { "id": "vittoria", "name": "Vittoria", "tier": "sponsor", "logo": "../assets/sponsors/vittoria.png", "order": 10 },
-  { "id": "fsa", "name": "FSA", "tier": "sponsor", "logo": "../assets/sponsors/fsa.png", "order": 11 },
-  { "id": "switch-components", "name": "Switch Components", "tier": "sponsor", "logo": "../assets/sponsors/switch-components.png", "order": 12 },
-  { "id": "damiani-ottica", "name": "Damiani Ottica", "tier": "sponsor", "logo": "../assets/sponsors/damiani-ottica.png", "order": 13 },
-  { "id": "nautilus-immobiliare", "name": "Nautilus Immobiliare", "tier": "sponsor", "logo": "../assets/sponsors/nautilus-immobiliare.jpg", "order": 14, "plate": "none" },
-  { "id": "newcom", "name": "Newcom", "tier": "sponsor", "logo": "../assets/sponsors/newcom.png", "order": 15 },
-  { "id": "evodata", "name": "EvoData", "tier": "timing", "order": 50 }
+  {"id": "deaneasy", "name": "Deaneasy", "tier": "main", "logo": "../assets/sponsors/deaneasy.png", "url": "https://deaneasy.it/", "order": 1, "visual": {"surface": "any"}, "feature": {"image": "../assets/photos/rd4-varese-deaneasy-flag.jpg", "alt": {"it": "Bandiera Deaneasy nel paddock della piazza di Varese Ligure, con rider e bici sotto il gazebo", "en": "Deaneasy flag in the paddock square at Varese Ligure, with riders and bikes by the gazebo"}, "caption": {"it": "RD04 · Varese Ligure · Paddock", "en": "RD04 · Varese Ligure · Paddock"}}},
+  {"id": "vittoria", "name": "Vittoria", "tier": "sponsor", "logo": "../assets/sponsors/vittoria.png", "order": 10},
+  {"id": "fsa", "name": "FSA", "tier": "sponsor", "logo": "../assets/sponsors/fsa.png", "order": 11},
+  {"id": "switch-components", "name": "Switch Components", "tier": "sponsor", "logo": "../assets/sponsors/switch-components.png", "order": 12},
+  {"id": "damiani-ottica", "name": "Damiani Ottica", "tier": "sponsor", "logo": "../assets/sponsors/damiani-ottica.png", "order": 13},
+  {"id": "nautilus-immobiliare", "name": "Nautilus Immobiliare", "tier": "sponsor", "logo": "../assets/sponsors/nautilus-immobiliare.png", "order": 14, "visual": {"scale": 1.15}},
+  {"id": "newcom", "name": "Newcom", "tier": "sponsor", "logo": "../assets/sponsors/newcom.png", "order": 15},
+  {"id": "evodata", "name": "EvoData", "tier": "supplier", "role": {"it": "Cronometraggio", "en": "Timing"}, "order": 50}
 ]

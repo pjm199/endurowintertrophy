@@ -1,0 +1,62 @@
+---
+/**
+ * One partner tier: label column + logos sized optically (equal visual area,
+ * original aspect ratio). Always placed on a light surface – partner logos are
+ * prepared for light backgrounds; only the main sponsor appears on dark.
+ */
+import { Image } from 'astro:assets';
+import { logoBox, tierLabel, type PartnerTier, type Sponsor } from '../../lib/sponsors';
+import { useTranslations } from '../../lib/i18n';
+import { site } from '../../data/site';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  tier: PartnerTier;
+  sponsors: Sponsor[];
+  lang: Lang;
+  as?: 'h2' | 'h3';
+}
+const { tier, sponsors, lang, as: Tag = 'h3' } = Astro.props;
+const t = useTranslations(lang);
+const label = tier === 'sponsor' ? `${t(tierLabel(tier))} ${site.season}` : t(tierLabel(tier));
+---
+
+<div class="grid gap-6 border-t border-ink pt-6 md:grid-cols-12 md:gap-8">
+  <Tag class="label flex items-baseline gap-3 text-graphite md:col-span-3 lg:col-span-2">
+    {label}
+    <span class="data text-xs text-oro-deep" aria-hidden="true">{String(sponsors.length).padStart(2, '0')}</span>
+  </Tag>
+  <ul class="flex flex-wrap items-center gap-x-10 gap-y-10 sm:gap-x-14 md:col-span-9 lg:col-span-10 lg:gap-x-14">
+    {
+      sponsors.map((sp) => {
+        const s = sp.data;
+        const box = s.logo ? logoBox(s.logo, tier, s.visual.scale) : undefined;
+        const mark =
+          s.logo && box ? (
+            <Image
+              src={s.logo}
+              alt={s.name}
+              width={Math.min(s.logo.width, box.w * 2)}
+              class="h-auto w-full"
+            />
+          ) : (
+            <span class="heading text-2xl uppercase">{s.name}</span>
+          );
+        return (
+          <li
+            class="w-[calc(var(--w)*0.8)] sm:w-[var(--w)]"
+            style={box ? `--w:${box.w}px` : '--w:auto'}
+          >
+            {s.url ? (
+              <a href={s.url} rel="noopener" class="block transition-transform duration-300 hover:-translate-y-0.5">
+                {mark}
+              </a>
+            ) : (
+              mark
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>

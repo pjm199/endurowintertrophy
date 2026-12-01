@@ -1,0 +1,55 @@
+---
+/** Permanent sponsor recognition at the top of the footer (dark surface). */
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { getMainSponsor, getPartnerGroups } from '../../lib/sponsors';
+import { href, useTranslations } from '../../lib/i18n';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const main = await getMainSponsor();
+const partners = (await getPartnerGroups()).flatMap((g) => g.sponsors);
+---
+
+<section aria-label={t('nav.sponsors')} class="grid gap-8 border-b border-rule pb-10 lg:grid-cols-12 lg:items-center">
+  {
+    main && (
+      <div class="lg:col-span-6">
+        <p class="label text-oro">{t('sponsor.main')}</p>
+        <a href={main.data.url} rel="noopener" class="mt-4 inline-block transition-opacity hover:opacity-85">
+          {main.data.logo ? (
+            <Image src={main.data.logo} alt={main.data.name} width={760} class="h-auto w-[15rem] sm:w-[19rem]" />
+          ) : (
+            <span class="display text-5xl text-oro">{main.data.name}</span>
+          )}
+        </a>
+      </div>
+    )
+  }
+  {
+    partners.length > 0 && (
+      <div class="lg:col-span-6">
+        <p class="label text-mist">{t('nav.sponsors')}</p>
+        <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-snow/85">
+          {partners.map((p) => (
+            <li class="heading text-lg uppercase">
+              {p.data.url ? (
+                <a href={p.data.url} rel="noopener" class="link">{p.data.name}</a>
+              ) : (
+                p.data.name
+              )}
+            </li>
+          ))}
+        </ul>
+        <a href={href('sponsors', lang)} class="label mt-5 inline-flex items-center gap-2 text-mist hover:text-oro">
+          {t('sponsor.all')}
+          <Icon name="arrow" size={14} />
+        </a>
+      </div>
+    )
+  }
+</section>

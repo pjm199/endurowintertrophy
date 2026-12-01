@@ -31,14 +31,14 @@ const events = defineCollection({
         .object({
           name: z.string(),
           address: z.string().optional(),
-          mapsUrl: z.string().url().optional(),
+          mapsUrl: z.url().optional(),
           geo: z.object({ lat: z.number(), lng: z.number() }).optional(),
         })
         .optional(),
       organizer: z.string().optional(),
       organizerNote: l10n.optional(),
       fciIds: z.object({ enduro: z.string(), ebike: z.string().optional() }).optional(),
-      registrationUrl: z.string().url().optional(),
+      registrationUrl: z.url().optional(),
       fees: z.array(z.object({ label: l10n, price: z.number(), note: l10n.optional() })).optional(),
       /** Notice about when course details will be released. */
       courseNotice: l10n.optional(),
@@ -134,17 +134,50 @@ const faq = defineCollection({
   }),
 });
 
+/**
+ * Sponsors & partners — the single source for every sponsor appearance on the site
+ * (home, sponsors page, event pages, championship pages, footer).
+ *
+ * Tiers, in order of prominence. Only assign a tier the organisers have confirmed:
+ *   main        Main Sponsor (one)
+ *   official    Official partners
+ *   technical   Technical partners
+ *   supporting  Supporting sponsors
+ *   sponsor     Sponsor without a confirmed tier (shown as "Sponsor {season}")
+ *   supplier    Service providers (e.g. timing) – listed by role, no logo wall
+ */
+export const sponsorTiers = ['main', 'official', 'technical', 'supporting', 'sponsor', 'supplier'] as const;
+
 const sponsors = defineCollection({
   loader: file('./src/content/sponsors.json'),
   schema: ({ image }) =>
     z.object({
       name: z.string(),
-      tier: z.enum(['powered-by', 'sponsor', 'timing']),
+      tier: z.enum(sponsorTiers),
+      /** Transparent, trimmed PNG/SVG – run `node scripts/clean-logo.mjs` on logos with a white box. */
       logo: image().optional(),
-      url: z.string().url().optional(),
+      url: z.url().optional(),
       order: z.number().default(100),
-      /** logos with dark artwork need a light plate */
-      plate: z.enum(['light', 'dark', 'none']).default('light'),
+      /** Service role, e.g. { it: "Cronometraggio", en: "Timing" }. */
+      role: l10n.optional(),
+      /** Optional text supplied/approved by the sponsor. Never write one without a source. */
+      description: l10n.optional(),
+      visual: z
+        .object({
+          /** Optical size correction for the logo (1 = automatic sizing). */
+          scale: z.number().positive().default(1),
+          /** 'any': logo reads on dark and light surfaces. 'light': only place it on light surfaces. */
+          surface: z.enum(['any', 'light']).default('light'),
+        })
+        .default({ scale: 1, surface: 'light' }),
+      /** Main sponsor only: real event photo for the editorial feature. */
+      feature: z
+        .object({
+          image: image(),
+          alt: l10n,
+          caption: l10n.optional(),
+        })
+        .optional(),
     }),
 });
 

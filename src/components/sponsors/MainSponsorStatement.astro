@@ -1,0 +1,36 @@
+---
+/** Partnership statement + website CTA used inside the Main Sponsor feature. */
+import Icon from '../Icon.astro';
+import { l, useTranslations } from '../../lib/i18n';
+import { site } from '../../data/site';
+import type { Sponsor } from '../../lib/sponsors';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  sponsor: Sponsor;
+  lang: Lang;
+  class?: string;
+}
+const { sponsor, lang, class: cls } = Astro.props;
+const t = useTranslations(lang);
+const s = sponsor.data;
+const host = s.url ? new URL(s.url).hostname.replace(/^www\./, '') : undefined;
+---
+
+<div class:list={[cls]}>
+  <p class="heading text-2xl uppercase leading-tight md:text-3xl">
+    {site.name} {site.season}
+    <span class="block text-mist">{t('sponsor.poweredBy')} <span class="text-oro">{s.name}</span></span>
+  </p>
+  {s.description && <p class="mt-4 max-w-md text-snow/80">{l(s.description, lang)}</p>}
+  {
+    s.url && (
+      <a href={s.url} rel="noopener" class="btn btn-primary mt-8">
+        {t('sponsor.visit')}
+        <span class="sr-only">{s.name}</span>
+        <span aria-hidden="true" class="font-mono text-[0.8em] normal-case tracking-normal opacity-70">{host}</span>
+        <Icon name="external" size={18} />
+      </a>
+    )
+  }
+</div>

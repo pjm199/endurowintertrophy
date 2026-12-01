@@ -7,6 +7,8 @@ import RoundPlate from '../components/RoundPlate.astro';
 import Podium from '../components/Podium.astro';
 import DocList from '../components/DocList.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
+import MainSponsor from '../components/sponsors/MainSponsor.astro';
+import { getMainSponsor } from '../lib/sponsors';
 import { href, l, useTranslations } from '../lib/i18n';
 import { formatDate, weekday, entryDeadline, todayRome } from '../lib/dates';
 import { getEvents, registrationOpen, roundLabel, type EventEntry } from '../lib/events';
@@ -49,6 +51,7 @@ const description = it
   ? `${roundLabel(e.round)} Enduro Winter Trophy ${e.season}: gara di enduro MTB a ${e.name}, ${e.place}, ${formatDate(e.date, lang)}. ${completed ? 'Risultati, podi e classifiche.' : 'Programma, iscrizioni su ENDU, percorso e informazioni.'}`
   : `${roundLabel(e.round)} of the ${e.season} Enduro Winter Trophy: MTB enduro race at ${e.name}, ${e.place}, Italy, ${formatDate(e.date, lang)}. ${completed ? 'Results and podiums.' : 'Programme, entries on ENDU, course and info.'}`;
 
+const mainSponsor = await getMainSponsor();
 const eventLd = {
   '@context': 'https://schema.org',
   '@type': 'SportsEvent',
@@ -75,6 +78,9 @@ const eventLd = {
     ? { '@type': 'SportsOrganization', name: e.organizer }
     : { '@id': `${site.url}/#organization` },
   superEvent: { '@id': `${site.url}/#organization` },
+  ...(mainSponsor
+    ? { sponsor: { '@type': 'Organization', name: mainSponsor.data.name, ...(mainSponsor.data.url ? { url: mainSponsor.data.url } : {}) } }
+    : {}),
   ...(e.fees && e.registrationUrl
     ? {
         offers: e.fees.map((f) => ({
@@ -196,6 +202,7 @@ const crumbsLd = {
                 )
               }
             </div>
+            <MainSponsor variant="lockup" tone="light" lang={lang} class="mt-6 w-full border-t border-rule-light pt-5" />
           </div>
         </div>
       </div>

@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import { getEntry } from 'astro:content';
 import logo from '../assets/brand/ewt-logo.png';
 import Icon from './Icon.astro';
-import { href, useTranslations } from '../lib/i18n';
+import FooterSponsors from './sponsors/FooterSponsors.astro';
+import { getSuppliers } from '../lib/sponsors';
+import { href, l, useTranslations } from '../lib/i18n';
 import type { Lang, RouteKey } from '../i18n/ui';
 import { site } from '../data/site';
 
@@ -12,7 +13,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const poweredBy = await getEntry('sponsors', 'deaneasy');
+const suppliers = await getSuppliers();
 
 const cols: { title: string; links: { key: RouteKey; label: string }[] }[] = [
   {
@@ -39,8 +40,9 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="topo relative overflow-hidden border-t border-rule bg-ink text-snow">
-  <div class="container-x pb-10 pt-16 md:pt-24">
-    <div class="grid gap-12 lg:grid-cols-12">
+  <div class="container-x pb-10 pt-14 md:pt-20">
+    <FooterSponsors lang={lang} />
+    <div class="mt-14 grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-5">
         <Image src={logo} alt={site.name} width={260} class="h-auto w-[220px] md:w-[260px]" />
         <p class="mt-6 max-w-md text-mist">{t('footer.about')}</p>
@@ -108,21 +110,13 @@ const year = new Date().getFullYear();
             <dd class="mt-1">{site.organizer}</dd>
           </div>
           {
-            poweredBy && (
+            suppliers.map((sp) => (
               <div>
-                <dt class="label text-mist">Powered by</dt>
-                <dd class="mt-1">
-                  <a href={poweredBy.data.url} rel="noopener" class="link">
-                    {poweredBy.data.name}
-                  </a>
-                </dd>
+                <dt class="label text-mist">{sp.data.role ? l(sp.data.role, lang) : t('sponsor.supplier')}</dt>
+                <dd class="mt-1">{sp.data.name}</dd>
               </div>
-            )
+            ))
           }
-          <div>
-            <dt class="label text-mist">{t('footer.timing')}</dt>
-            <dd class="mt-1">{site.timing}</dd>
-          </div>
         </dl>
       </div>
     </div>

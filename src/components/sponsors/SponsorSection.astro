@@ -1,0 +1,40 @@
+---
+/** All partner tiers (excluding the main sponsor) + service providers, from src/content/sponsors.json. */
+import PartnerGroup from './PartnerGroup.astro';
+import { getPartnerGroups, getSuppliers } from '../../lib/sponsors';
+import { l, useTranslations } from '../../lib/i18n';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  as?: 'h2' | 'h3';
+  class?: string;
+}
+const { lang, as = 'h3', class: cls } = Astro.props;
+const t = useTranslations(lang);
+const groups = await getPartnerGroups();
+const suppliers = await getSuppliers();
+---
+
+<div class:list={['space-y-14', cls]}>
+  {groups.map((g) => <PartnerGroup tier={g.tier} sponsors={g.sponsors} lang={lang} as={as} />)}
+  {
+    suppliers.length > 0 && (
+      <div class="grid gap-4 border-t border-rule-light pt-5 md:grid-cols-12 md:gap-8">
+        <p class="label text-graphite md:col-span-3 lg:col-span-2">{t('sponsor.supplier')}</p>
+        <ul class="flex flex-wrap gap-x-10 gap-y-2 md:col-span-9 lg:col-span-10">
+          {suppliers.map((sp) => (
+            <li class="text-graphite">
+              {sp.data.role && <span class="label mr-2">{l(sp.data.role, lang)}</span>}
+              {sp.data.url ? (
+                <a href={sp.data.url} rel="noopener" class="heading link text-lg uppercase text-ink">{sp.data.name}</a>
+              ) : (
+                <span class="heading text-lg uppercase text-ink">{sp.data.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</div>
