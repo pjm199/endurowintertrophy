@@ -1,0 +1,37 @@
+---
+/**
+ * Course-tape ticker. The enduro "fettuccia" turned into a status band.
+ * Duplicated content makes the marquee seamless; screen readers get it once.
+ */
+interface Props {
+  items: string[];
+  until?: string;
+  href?: string;
+}
+const { items, until, href } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const run = [...items, ...items, ...items];
+---
+
+<Tag
+  href={href}
+  class="group relative block overflow-hidden border-y-2 border-ink bg-oro text-ink"
+  data-until={until}
+  rel={href?.startsWith('http') ? 'noopener' : undefined}
+>
+  <span class="sr-only">{items.join(' · ')}</span>
+  <div aria-hidden="true" class="flex w-max animate-tape group-hover:[animation-play-state:paused]">
+    {
+      [0, 1].map(() => (
+        <div class="flex shrink-0 items-center">
+          {run.map((it) => (
+            <span class="flex items-center">
+              <span class="display whitespace-nowrap px-5 py-2.5 text-[1.7rem] md:text-[2rem]">{it}</span>
+              <span class="tape-stripes h-5 w-12 -skew-x-12" />
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</Tag>

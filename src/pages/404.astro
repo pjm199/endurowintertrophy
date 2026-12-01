@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Fuori traccia (404)" description="Pagina non trovata." lang="it" noindex>
+  <section class="topo bg-ink">
+    <div class="container-x py-24 md:py-36">
+      <p class="label text-oro">Errore 404 · Page not found</p>
+      <h1 class="display display-xl mt-6">Fuori<br />traccia</h1>
+      <p class="lede mt-8 max-w-xl text-snow/85">
+        Hai tagliato il percorso: questa pagina non esiste o è stata spostata. Rientra dal punto in cui sei uscito.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="/" class="btn btn-primary">Home <Icon name="arrow" size={18} class="arrow" /></a>
+        <a href="/calendario/" class="btn btn-ghost">Calendario</a>
+        <a href="/classifiche/" class="btn btn-ghost">Classifiche</a>
+        <a href="/en/" class="btn btn-ghost" hreflang="en" lang="en">English</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,126 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import Icon from '../components/Icon.astro';
+import { formatDate } from '../lib/dates';
+import { getEvents } from '../lib/events';
+import { l } from '../lib/i18n';
+import { site } from '../data/site';
+
+const news = (await getCollection('news', (n) => n.data.lang === 'it')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const events = await getEvents(site.season);
+const gallery = events.flatMap((e) => e.data.gallery.map((g) => ({ ...g, round: e.data.round, name: e.data.name })));
+---
+
+<BaseLayout
+  title="Media – news, foto e video"
+  description="News, report di gara, foto e video dell’Enduro Winter Trophy, il campionato di enduro MTB della Liguria."
+  lang="it"
+  alternates={{ it: '/media/' }}
+  current="media"
+>
+  <PageHero
+    kicker="News · Foto · Video"
+    title="Media"
+    lede="Report di gara, fotografie dalle tappe e i canali ufficiali del circuito."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Media' }]}
+  />
+
+  <section class="surface-paper" aria-labelledby="news-title">
+    <div class="container-x py-16 md:py-24">
+      <h2 id="news-title" class="display display-md">News</h2>
+      <ul class="mt-10 border-t-2 border-ink">
+        {
+          news.map((n) => (
+            <li class="border-b border-rule-light">
+              <a href={`/news/${n.id}/`} class="group grid gap-6 py-8 md:grid-cols-12 md:items-center">
+                {n.data.cover && (
+                  <Picture
+                    src={n.data.cover}
+                    formats={['avif', 'webp']}
+                    widths={[320, 640]}
+                    sizes="(min-width: 48rem) 25vw, 100vw"
+                    alt=""
+                    class="aspect-[4/3] w-full object-cover md:col-span-3"
+                  />
+                )}
+                <div class="md:col-span-8 md:col-start-5">
+                  <time class="label text-graphite" datetime={n.data.date.toISOString().slice(0, 10)}>
+                    {formatDate(n.data.date.toISOString().slice(0, 10), 'it')}
+                  </time>
+                  <h3 class="heading mt-2 text-3xl uppercase group-hover:underline">{n.data.title}</h3>
+                  <p class="mt-3 max-w-2xl text-graphite">{n.data.excerpt}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-ink" aria-labelledby="photo-title">
+    <div class="container-x py-16 md:py-24">
+      <h2 id="photo-title" class="display display-md">Foto</h2>
+      <ul class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {
+          gallery.map((g) => (
+            <li>
+              <figure>
+                <Picture
+                  src={g.src}
+                  formats={['avif', 'webp']}
+                  widths={[320, 640, 960]}
+                  sizes="(min-width: 48rem) 25vw, 50vw"
+                  alt={l(g.alt, 'it')}
+                  class="aspect-[3/4] w-full object-cover"
+                />
+                <figcaption class="label mt-2 text-mist">RD{String(g.round).padStart(2, '0')} · {g.name}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <PhotoSlot id="MED-1" lang="it" class="col-span-2 aspect-[16/9]" brief="Azione in prova speciale, rider in curva/salto, orizzontale (immagine di copertina)" />
+        <PhotoSlot id="MED-2" lang="it" class="aspect-[3/4] md:aspect-auto" brief="Dettaglio: tabella numero / chip / fettuccia" />
+        <PhotoSlot id="MED-3" lang="it" class="aspect-[3/4] md:aspect-auto" brief="Podio e premiazioni" />
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-light" aria-labelledby="video-title">
+    <div class="container-x grid gap-10 py-16 md:grid-cols-12 md:py-24">
+      <div class="md:col-span-5">
+        <h2 id="video-title" class="display display-md">Video &amp; social</h2>
+        <p class="mt-4 text-graphite">I canali ufficiali del circuito: YouTube, Instagram e Facebook.</p>
+      </div>
+      <ul class="grid gap-px self-start bg-rule-light sm:grid-cols-3 md:col-span-7">
+        {
+          (
+            [
+              ['youtube', 'YouTube', site.social.youtube],
+              ['instagram', 'Instagram', site.social.instagram],
+              ['facebook', 'Facebook', site.social.facebook],
+            ] as const
+          ).map(([icon, name, url]) => (
+            <li class="bg-calce">
+              <a href={url} rel="noopener" class="group flex items-center justify-between gap-4 p-6">
+                <span class="flex items-center gap-3">
+                  <Icon name={icon} size={26} />
+                  <span class="heading text-2xl uppercase group-hover:underline">{name}</span>
+                </span>
+                <Icon name="external" size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

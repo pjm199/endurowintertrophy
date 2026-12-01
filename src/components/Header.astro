@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/ewt-logo.png';
+import Icon from './Icon.astro';
+import { href, useTranslations } from '../lib/i18n';
+import { languages, type Lang, type RouteKey } from '../i18n/ui';
+import { getEvents, nextEvent, registrationOpen, roundLabel } from '../lib/events';
+import { entryDeadline } from '../lib/dates';
+import { site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+  current?: string;
+}
+const { lang, alternates, current } = Astro.props;
+const t = useTranslations(lang);
+
+const primary: { key: RouteKey; label: string }[] =
+  lang === 'it'
+    ? [
+        { key: 'calendar', label: t('nav.calendar') },
+        { key: 'championship', label: t('nav.championship') },
+        { key: 'entries', label: t('nav.entries') },
+        { key: 'results', label: t('nav.results') },
+        { key: 'info', label: t('nav.info') },
+        { key: 'media', label: t('nav.media') },
+      ]
+    : [
+        { key: 'calendar', label: t('nav.calendar') },
+        { key: 'championship', label: t('nav.championship') },
+        { key: 'entries', label: t('nav.entries') },
+        { key: 'results', label: t('nav.results') },
+        { key: 'rules', label: t('nav.rules') },
+      ];
+const secondary: { key: RouteKey; label: string }[] =
+  lang === 'it'
+    ? [
+        { key: 'rules', label: t('nav.rules') },
+        { key: 'faq', label: t('nav.faq') },
+        { key: 'sponsors', label: t('nav.sponsors') },
+        { key: 'contact', label: t('nav.contact') },
+      ]
+    : [
+        { key: 'faq', label: t('nav.faq') },
+        { key: 'sponsors', label: t('nav.sponsors') },
+        { key: 'contact', label: t('nav.contact') },
+      ];
+
+const events = await getEvents(site.season);
+const next = nextEvent(events);
+const open = next && registrationOpen(next);
+const deadline = next ? entryDeadline(next.data.date).instant : undefined;
+
+const otherLangs = (Object.keys(languages) as Lang[]).filter((l) => l !== lang);
+const langHref = (l: Lang) => alternates[l] ?? href('home', l);
+---
+
+<header class="sticky top-0 z-50 border-b border-rule bg-ink/95 supports-[backdrop-filter]:bg-ink/90" style="height: var(--header-h)">
+  <div class="container-x flex h-full items-center gap-6">
+    <a href={href('home', lang)} class="shrink-0" aria-label={`${site.name} – home`}>
+      <Image src={logo} alt="" height={40} width={Math.round((40 * logo.width) / logo.height)} loading="eager" class="h-8 w-auto sm:h-10" />
+    </a>
+
+    <nav aria-label={t('nav.main')} class="ml-auto hidden xl:block">
+      <ul class="flex items-center gap-1">
+        {
+          primary.map((item) => (
+            <li>
+              <a
+                href={href(item.key, lang)}
+                aria-current={current === item.key ? 'page' : undefined}
+                class="heading relative block px-3 py-2 text-[0.95rem] uppercase tracking-wide text-snow/85 transition-colors hover:text-oro aria-[current=page]:text-oro"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 xl:ml-2">
+      {
+        otherLangs.map((l) => (
+          <a
+            href={langHref(l)}
+            hreflang={l}
+            lang={l}
+            class="label hidden px-2 py-2 text-mist hover:text-snow sm:block"
+            aria-label={`${languages[l]}`}
+          >
+            {l.toUpperCase()}
+          </a>
+        ))
+      }
+      {
+        open && next && (
+          <a
+            href={next.data.registrationUrl}
+            class="btn btn-primary hidden !min-h-10 !py-2 !text-sm md:inline-flex"
+            data-until={deadline}
+            rel="noopener"
+          >
+            {t('cta.registerShort')} {roundLabel(next.data.round)}
+            <Icon name="external" size={16} />
+          </a>
+        )
+      }
+      <button
+        type="button"
+        class="flex h-11 items-center gap-2 px-2 text-snow xl:hidden"
+        aria-haspopup="dialog"
+        aria-controls="site-menu"
+        data-menu-open
+      >
+        <span class="label">{t('nav.menu')}</span>
+        <Icon name="menu" size={26} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog
+  id="site-menu"
+  aria-label={t('nav.main')}
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-snow backdrop:bg-ink/80"
+>
+  <div class="topo flex min-h-full flex-col">
+    <div class="container-x flex items-center justify-between" style="height: var(--header-h)">
+      <Image src={logo} alt="" height={40} width={Math.round((40 * logo.width) / logo.height)} class="h-8 w-auto" />
+      <button type="button" class="flex h-11 items-center gap-2 px-2" data-menu-close>
+        <span class="label">{t('nav.close')}</span>
+        <Icon name="close" size={26} />
+      </button>
+    </div>
+    <nav class="container-x flex-1 pb-10 pt-6" aria-label={t('nav.main')}>
+      <ul class="border-t border-rule">
+        {
+          primary.map((item, i) => (
+            <li class="border-b border-rule">
+              <a
+                href={href(item.key, lang)}
+                aria-current={current === item.key ? 'page' : undefined}
+                class="display flex items-baseline justify-between py-3 text-[clamp(2.6rem,11vw,4.5rem)] hover:text-oro aria-[current=page]:text-oro"
+              >
+                {item.label}
+                <span class="label text-mist">{String(i + 1).padStart(2, '0')}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-3">
+        {
+          secondary.map((item) => (
+            <li>
+              <a href={href(item.key, lang)} class="heading text-xl uppercase hover:text-oro">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        {
+          open && next && (
+            <a href={next.data.registrationUrl} class="btn btn-primary" data-until={deadline} rel="noopener">
+              {t('cta.register')} · {roundLabel(next.data.round)}
+              <Icon name="external" size={18} />
+            </a>
+          )
+        }
+        {
+          otherLangs.map((l) => (
+            <a href={langHref(l)} hreflang={l} lang={l} class="btn btn-ghost">
+              {languages[l]}
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('site-menu') as HTMLDialogElement | null;
+  const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  opener?.addEventListener('click', () => {
+    dlg?.showModal();
+    opener.setAttribute('aria-expanded', 'true');
+  });
+  dlg?.querySelector('[data-menu-close]')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('close', () => {
+    opener?.setAttribute('aria-expanded', 'false');
+    opener?.focus();
+  });
+  // Close when navigating to an in-page anchor
+  dlg?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => dlg.close()));
+  // Close if the viewport grows past the breakpoint
+  matchMedia('(min-width: 80rem)').addEventListener('change', (e) => e.matches && dlg?.close());
+</script>

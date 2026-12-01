@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import DocList from '../components/DocList.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/i18n';
+import { getEvents, nextEvent, roundLabel } from '../lib/events';
+import { site } from '../data/site';
+
+const events = await getEvents(site.season);
+const next = nextEvent(events);
+
+const paddock = [
+  'Ad ogni gara sarà costituita una zona delimitata chiamata “paddock”: un’area tecnica destinata esclusivamente ad ospitare i gazebo delle squadre. Solo in casi particolari e autorizzati sarà possibile entrare in zona paddock con furgoni o altri mezzi, sempre secondo le indicazioni dell’organizzatore.',
+  'La disposizione e la logistica dell’area paddock sono stabilite a insindacabile giudizio dell’organizzazione.',
+  'I gazebo possono avere solo finalità tecnica: possono ospitare piloti, biciclette, materiale di conforto, attrezzature per assistenza meccanica.',
+  'Non è concesso l’utilizzo dell’area paddock per fini commerciali senza preventiva autorizzazione scritta del Comitato Organizzatore EWT e degli organi preposti. Non è consentito esporre materiali, prodotti o attrezzature a fine pubblicitario, fare riparazioni a terzi a pagamento, vendita o promozione commerciale.',
+  'Ogni squadra deve allestire i gazebo in modo conforme, adeguatamente zavorrati e sicuri in caso di vento o maltempo, ed è responsabile di danni a cose o persone causati dalle proprie attrezzature.',
+  'L’area paddock è normalmente allestita in area aperta e non sorvegliata: ogni squadra è tenuta a vigilare sui propri averi; nessuna responsabilità è imputabile agli organizzatori per danneggiamenti o furti.',
+];
+---
+
+<BaseLayout
+  title="Info gara – moduli, e-bike, action cam, gazebo"
+  description="Informazioni importanti per il weekend di gara Enduro Winter Trophy: prenotazione gazebo squadre, dichiarazione di conformità e-bike, modulo action cam e regole dell'area paddock."
+  lang="it"
+  alternates={{ it: '/info/' }}
+  current="info"
+>
+  <PageHero
+    kicker="Info importanti per il weekend di gara"
+    title="Info gara"
+    lede="Tutto quello che serve prima di partire: moduli da stampare e consegnare in segreteria gara, prenotazione del gazebo squadra e regole del paddock."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Info gara' }]}
+  >
+    {
+      next && (
+        <a href={`${href('event', 'it', { slug: next.id })}#programma`} class="btn btn-ghost mt-8">
+          Programma {roundLabel(next.data.round)} {next.data.name}
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+      )
+    }
+  </PageHero>
+
+  <section class="surface-light">
+    <div class="container-x grid gap-px bg-rule-light md:grid-cols-3">
+      <article id="gazebo" class="scroll-mt-28 bg-calce py-10 md:p-10">
+        <p class="label text-oro-deep">Squadre</p>
+        <h2 class="display display-sm mt-3">Gazebo</h2>
+        <p class="mt-4 text-graphite">
+          Prenota il tuo spazio gazebo <strong class="text-ink">entro la data di chiusura iscrizioni</strong> compilando il form online. La compilazione della domanda non costituisce prenotazione: la conferma sarà inviata all’indirizzo e-mail fornito.
+        </p>
+        <a href={site.forms.gazebo} rel="noopener" class="btn btn-dark mt-6">Richiesta gazebo <Icon name="external" size={18} /></a>
+      </article>
+      <article id="ebike" class="scroll-mt-28 bg-calce py-10 md:p-10">
+        <p class="label text-oro-deep">E-bike</p>
+        <h2 class="display display-sm mt-3">Conformità</h2>
+        <p class="mt-4 text-graphite">
+          Se gareggi con l’e-bike scarica, stampa e compila il modulo <strong class="text-ink">dichiarazione di conformità</strong> e consegnalo in segreteria gara. Info dettagliate sui motori: <a class="link text-ink" href={`tel:${site.ebikePhone.tel}`}>{site.ebikePhone.phone}</a>.
+        </p>
+        <a href={site.forms.ebikeCompliance} rel="noopener" class="btn btn-dark mt-6">Modulo e-bike <Icon name="external" size={18} /></a>
+        <a href={site.fci.ebikeMotors} rel="noopener" class="link mt-4 block text-sm">Lista motori approvati UCI (FCI)</a>
+      </article>
+      <article id="action-cam" class="scroll-mt-28 bg-calce py-10 md:p-10">
+        <p class="label text-oro-deep">Equipaggiamento</p>
+        <h2 class="display display-sm mt-3">Action cam</h2>
+        <p class="mt-4 text-graphite">
+          Consentita se montata in sicurezza, solo sulla bici o sotto la visiera removibile. Scarica, stampa e compila il <strong class="text-ink">modulo di assunzione di responsabilità</strong> e consegnalo in segreteria durante la verifica tessere.
+        </p>
+        <a href={site.forms.actionCam} rel="noopener" class="btn btn-dark mt-6">Modulo action cam <Icon name="external" size={18} /></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="bg-ink" aria-labelledby="paddock-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="label text-oro">Regolamento, art. 19</p>
+        <h2 id="paddock-title" class="display display-md mt-4">Area paddock</h2>
+      </div>
+      <ol class="space-y-5 lg:col-span-8">
+        {
+          paddock.map((p, i) => (
+            <li class="grid grid-cols-[2.5rem_1fr] gap-4 border-t border-rule pt-5">
+              <span class="data text-oro">{String(i + 1).padStart(2, '0')}</span>
+              <p class="text-snow/85">{p}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="surface-paper">
+    <div class="container-x grid gap-10 py-16 md:grid-cols-12 md:py-20">
+      <h2 class="display display-sm md:col-span-4">Documenti utili</h2>
+      <div class="md:col-span-8">
+        <DocList
+          docs={[
+            { label: 'Regolamento 2026', href: href('rules', 'it') },
+            { label: 'Norme FCI fuoristrada', href: site.fci.regulations },
+            { label: 'Richiesta gazebo', href: site.forms.gazebo, kind: 'form' },
+            { label: 'Dichiarazione di conformità e-bike', href: site.forms.ebikeCompliance },
+            { label: 'Modulo action cam', href: site.forms.actionCam },
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

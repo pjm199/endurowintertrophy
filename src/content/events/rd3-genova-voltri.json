@@ -1,0 +1,31 @@
+{
+  "round": 3,
+  "season": 2026,
+  "name": "Genova Voltri",
+  "place": "Genova (GE)",
+  "date": "2026-10-25",
+  "tagline": {
+    "it": "Dal mare di Voltri fino all'Alta Via dei Monti Liguri.",
+    "en": "From the sea at Voltri up to the Alta Via dei Monti Liguri."
+  },
+  "description": {
+    "it": "Una location inedita che porterà i rider dal mare di Voltri fino all'Alta Via dei Monti Liguri. Sicuramente la tappa con la maggiore varietà di condizioni: roccia, guidato, passaggi tecnici, tratti veloci nel sottobosco… imperdibile!",
+    "en": "A brand-new venue taking riders from the sea at Voltri up to the Alta Via dei Monti Liguri ridge. Easily the round with the widest variety of conditions: rock, tight turns, technical moves, fast woodland sections… not to be missed!"
+  },
+  "terrain": [
+    { "it": "Dal mare al crinale", "en": "Sea to ridge" },
+    { "it": "Roccia", "en": "Rock" },
+    { "it": "Guidato", "en": "Tight & twisty" },
+    { "it": "Sottobosco veloce", "en": "Fast woodland" }
+  ],
+  "results": [
+    { "label": { "it": "Classifica muscolari", "en": "Results – muscle bikes" }, "file": "/documenti/classifiche-2026/rd3-muscolari.pdf" },
+    { "label": { "it": "Classifica e-bike", "en": "Results – e-bike" }, "file": "/documenti/classifiche-2026/rd3-ebike.pdf" },
+    { "label": { "it": "Classifica allievi", "en": "Results – Allievi" }, "file": "/documenti/classifiche-2026/rd3-allievi.pdf" },
+    { "label": { "it": "Classifica esordienti / G.F.", "en": "Results – Esordienti" }, "file": "/documenti/classifiche-2026/rd3-esordienti-gf.pdf" },
+    { "label": { "it": "Distinta categorie", "en": "Category breakdown" }, "file": "/documenti/classifiche-2026/rd3-distinta-categorie.pdf" }
+  ],
+  "toConfirm": [
+    "Venue, organiser, FCI IDs and programme for RD3 were never published on the site."
+  ]
+}

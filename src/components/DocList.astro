@@ -1,0 +1,43 @@
+---
+/** List of downloadable / external documents with file-type affordance. */
+import Icon from './Icon.astro';
+interface Doc {
+  label: string;
+  href: string;
+  note?: string;
+  kind?: 'pdf' | 'external' | 'form';
+}
+interface Props {
+  docs: Doc[];
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { docs, tone = 'light', class: cls } = Astro.props;
+const meta = { pdf: 'PDF', external: 'LINK', form: 'FORM' };
+---
+
+<ul class:list={['border-t', tone === 'light' ? 'border-ink' : 'border-snow/60', cls]}>
+  {
+    docs.map((d) => {
+      const kind = d.kind ?? (d.href.endsWith('.pdf') ? 'pdf' : 'external');
+      return (
+        <li class:list={['border-b', tone === 'light' ? 'border-rule-light' : 'border-rule']}>
+          <a
+            href={d.href}
+            class="group flex items-center gap-4 py-3.5 pr-1"
+            rel={d.href.startsWith('http') ? 'noopener' : undefined}
+            {...(kind === 'pdf' ? { type: 'application/pdf' } : {})}
+          >
+            <Icon name={kind === 'pdf' ? 'pdf' : 'external'} size={20} class="shrink-0 opacity-60" />
+            <span class="flex-1">
+              <span class="heading text-lg uppercase group-hover:underline">{d.label}</span>
+              {d.note && <span class:list={['ml-2 text-sm', tone === 'light' ? 'text-graphite' : 'text-mist']}>{d.note}</span>}
+            </span>
+            <span class="label opacity-60">{meta[kind]}</span>
+            <Icon name={kind === 'pdf' ? 'download' : 'arrow'} size={18} class="shrink-0 transition-transform group-hover:translate-x-0.5" />
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

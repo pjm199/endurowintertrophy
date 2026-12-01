@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import EventRow from '../components/EventRow.astro';
+import Icon from '../components/Icon.astro';
+import { href, useTranslations } from '../lib/i18n';
+import { getEvents, eventStates } from '../lib/events';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const events = await getEvents(site.season);
+const states = eventStates(events);
+const title = it ? `Calendario ${site.season}` : `${site.season} calendar`;
+---
+
+<BaseLayout
+  title={it ? `Calendario gare ${site.season} – Enduro MTB Liguria` : `${site.season} race calendar – MTB enduro in Liguria`}
+  description={
+    it
+      ? `Le ${events.length} tappe dell'Enduro Winter Trophy ${site.season}: date, località e iscrizioni delle gare di enduro MTB in Liguria, da Sestri Levante alla Val di Vara.`
+      : `All ${events.length} rounds of the ${site.season} Enduro Winter Trophy: dates, venues and entries for MTB enduro races in Liguria, Italy.`
+  }
+  lang={lang}
+  alternates={{ it: '/calendario/', en: '/en/calendar/' }}
+  current="calendar"
+>
+  <PageHero
+    kicker={`${t('season')} ${site.season} · 4 Season Edition`}
+    title={title}
+    lede={
+      it
+        ? `${events.length} tappe dalla costa all'Appennino, da maggio a dicembre. Ogni tappa è una gara regionale FCI aperta a MTB muscolari ed e-bike.`
+        : `${events.length} rounds from the coast to the Apennines, May to December. Every round is an FCI regional race for bikes and e-bikes.`
+    }
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.calendar') }]}
+  />
+
+  <section class="bg-ink">
+    <div class="container-x pb-20 pt-4">
+      <div class="flex items-start gap-3 border border-ruggine/60 bg-ruggine/10 p-4 text-sm md:items-center">
+        <span class="label shrink-0 bg-ruggine px-2 py-1 text-white">{it ? 'Aggiornamento' : 'Update'}</span>
+        <p>
+          {
+            it
+              ? 'Il calendario 2026 è stato aggiornato: RD#4 Varese Ligure (15 novembre) e RD#5 Riva Trigoso (13 dicembre) si corrono in nuove date.'
+              : 'The 2026 calendar has been updated: RD#4 Varese Ligure (15 November) and RD#5 Riva Trigoso (13 December) run on new dates.'
+          }
+        </p>
+      </div>
+      <div class="mt-10">
+        {states.map(({ entry, state }) => <EventRow entry={entry} state={state} lang={lang} />)}
+      </div>
+      <div class="border-t border-rule pt-10">
+        <p class="max-w-2xl text-mist">
+          {
+            it
+              ? 'Date e località sono ufficializzate esclusivamente attraverso i canali del circuito (Regolamento, art. 1–2). Le informazioni complete sul percorso di ogni tappa vengono pubblicate il venerdì della settimana precedente la gara.'
+              : 'Dates and venues are made official only through the series’ own channels (Regulations, art. 1–2). Full course details for each round are published on the Friday of the week before the race.'
+          }
+        </p>
+        <a href={href('entries', lang)} class="btn btn-ghost mt-8">
+          {it ? 'Come iscriversi' : 'How to enter'}
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

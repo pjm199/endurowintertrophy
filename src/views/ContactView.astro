@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { href, useTranslations } from '../lib/i18n';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+---
+
+<BaseLayout
+  title={t('nav.contact')}
+  description={
+    it
+      ? `Contatti Enduro Winter Trophy: e-mail ${site.email}, telefono organizzazione, social. Informazioni su gare, iscrizioni e sponsorizzazioni.`
+      : `Contact the Enduro Winter Trophy: e-mail ${site.email}, phone, social media. Race, entry and partnership enquiries.`
+  }
+  lang={lang}
+  alternates={{ it: '/contatti/', en: '/en/contact/' }}
+  current="contact"
+>
+  <PageHero
+    kicker={site.organizer}
+    title={t('nav.contact')}
+    lede={it ? 'Contattaci per qualunque informazione: una persona del nostro staff sarà a tua disposizione.' : 'Get in touch for any information: a member of our staff will help you.'}
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.contact') }]}
+  />
+  <section class="surface-light">
+    <div class="container-x grid gap-px bg-rule-light py-0 md:grid-cols-3">
+      <a href={`mailto:${site.email}`} class="group bg-calce py-10 md:p-10">
+        <Icon name="mail" size={28} class="text-oro-deep" />
+        <p class="label mt-6 text-graphite">E-mail</p>
+        <p class="heading mt-2 break-all text-2xl group-hover:underline md:text-3xl">{site.email}</p>
+      </a>
+      {
+        site.contacts.map((c) => (
+          <a href={`tel:${c.tel}`} class="group bg-calce py-10 md:p-10">
+            <Icon name="phone" size={28} class="text-oro-deep" />
+            <p class="label mt-6 text-graphite">{c.name}</p>
+            <p class="data mt-2 text-2xl group-hover:underline md:text-3xl">{c.phone}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+  <section class="bg-ink">
+    <div class="container-x grid gap-10 py-16 md:grid-cols-2 md:py-24">
+      <div>
+        <h2 class="display display-sm">{it ? 'Info motori e-bike' : 'E-bike motor questions'}</h2>
+        <p class="mt-4 text-mist">{it ? 'Informazioni dettagliate su motori e conformità e-bike:' : 'Detailed information on e-bike motors and compliance (Italian):'}</p>
+        <a href={`tel:${site.ebikePhone.tel}`} class="data link mt-3 inline-block text-xl">{site.ebikePhone.phone}</a>
+      </div>
+      <div>
+        <h2 class="display display-sm">{it ? 'Sponsor e media' : 'Partners & media'}</h2>
+        <p class="mt-4 text-mist">
+          {it ? 'Per sponsorizzazioni, accrediti media e collaborazioni scrivi a ' : 'For partnerships, media accreditation and collaborations, e-mail '}
+          <a class="link text-snow" href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+        <ul class="mt-8 flex gap-2">
+          {
+            (
+              [
+                ['instagram', site.social.instagram, 'Instagram'],
+                ['facebook', site.social.facebook, 'Facebook'],
+                ['youtube', site.social.youtube, 'YouTube'],
+              ] as const
+            ).map(([icon, url, name]) => (
+              <li>
+                <a href={url} rel="noopener" class="grid size-12 place-items-center border border-rule hover:border-oro hover:text-oro">
+                  <Icon name={icon} size={22} label={name} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

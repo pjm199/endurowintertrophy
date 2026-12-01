@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const items = await getCollection('faq');
+const groups = [...new Set(items.map((i) => l(i.data.group, lang)))];
+const strip = (html: string) => html.replace(/<[^>]+>/g, '');
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({
+    '@type': 'Question',
+    name: l(i.data.question, lang),
+    acceptedAnswer: { '@type': 'Answer', text: strip(l(i.data.answer, lang)) },
+  })),
+};
+---
+
+<BaseLayout
+  title={it ? 'FAQ – domande frequenti' : 'FAQ – frequently asked questions'}
+  description={
+    it
+      ? 'Domande frequenti su Enduro Winter Trophy: iscrizioni, tesseramento, enti convenzionati, action cam, protezioni, risalite e gazebo squadre.'
+      : 'Frequently asked questions about the Enduro Winter Trophy: entries, licences, action cams, protective gear, uplifts and team gazebos.'
+  }
+  lang={lang}
+  alternates={{ it: '/faq/', en: '/en/faq/' }}
+  jsonLd={[ld]}
+  current="faq"
+>
+  <PageHero
+    kicker={it ? 'Domande frequenti' : 'Frequently asked'}
+    title="FAQ"
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: 'FAQ' }]}
+  />
+  <section class="surface-paper">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="space-y-14 lg:col-span-8">
+        {
+          groups.map((g) => (
+            <section aria-label={g}>
+              <h2 class="label text-oro-deep">{g}</h2>
+              <div class="mt-4 border-t-2 border-ink">
+                {items
+                  .filter((i) => l(i.data.group, lang) === g)
+                  .map((i) => (
+                    <details id={i.id} class="group border-b border-rule-light">
+                      <summary class="flex cursor-pointer list-none items-start justify-between gap-6 py-5">
+                        <h3 class="heading text-xl uppercase md:text-2xl">{l(i.data.question, lang)}</h3>
+                        <Icon name="plus" size={22} class="mt-1 shrink-0 transition-transform duration-300 group-open:rotate-45" />
+                      </summary>
+                      <div class="faq-answer max-w-2xl pb-6 text-graphite" set:html={l(i.data.answer, lang)} />
+                    </details>
+                  ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+      <div class="self-start bg-ink p-8 text-snow lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-4">
+        <h2 class="heading text-2xl uppercase">{it ? 'Non trovi la risposta?' : 'Still have a question?'}</h2>
+        <p class="mt-3 text-mist">{it ? 'Una persona del nostro staff sarà a tua disposizione.' : 'A member of our staff will help you.'}</p>
+        <a href={`mailto:${site.email}`} class="btn btn-primary mt-6 w-full justify-between !text-[0.95rem] break-all">
+          {site.email}
+          <Icon name="mail" size={18} />
+        </a>
+        <a href={href('contact', lang)} class="link mt-4 inline-block text-sm">{t('nav.contact')}</a>
+      </div>
+    </div>
+  </section>
+  <style>
+    .faq-answer :global(a) {
+      color: var(--color-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--color-oro-deep);
+      text-decoration-thickness: 2px;
+    }
+    .faq-answer :global(strong) {
+      color: var(--color-ink);
+    }
+  </style>
+</BaseLayout>

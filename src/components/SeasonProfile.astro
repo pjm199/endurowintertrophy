@@ -1,0 +1,127 @@
+---
+/**
+ * Season profile: the calendar drawn as a stage elevation profile.
+ * The ridge line is decorative (not elevation data); rounds are evenly spaced
+ * so labels never collide. Below lg it becomes a vertical list.
+ */
+import { href, l, useTranslations } from '../lib/i18n';
+import { dateParts } from '../lib/dates';
+import { eventStates, type EventEntry } from '../lib/events';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  events: EventEntry[];
+  lang: Lang;
+}
+const { events, lang } = Astro.props;
+const t = useTranslations(lang);
+const states = eventStates(events);
+const n = states.length;
+
+// Marker positions (viewBox 1000 x 260), heights alternate like a stage profile.
+const W = 1000;
+const H = 260;
+const heights = [150, 70, 120, 55, 95, 80];
+const xs = states.map((_, i) => ((i + 0.5) / n) * W);
+const ys = states.map((_, i) => heights[i % heights.length]);
+
+// Ridge: markers + jagged intermediate points (seeded, deterministic)
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const pts: [number, number][] = [[0, 210]];
+for (let i = 0; i < n; i++) {
+  const prevX = i === 0 ? 0 : xs[i - 1];
+  const prevY = i === 0 ? 210 : ys[i - 1];
+  for (let k = 1; k <= 5; k++) {
+    const f = k / 6;
+    const x = prevX + (xs[i] - prevX) * f;
+    const base = prevY + (ys[i] - prevY) * f;
+    pts.push([x, base + (rnd() - 0.35) * 46]);
+  }
+  pts.push([xs[i], ys[i]]);
+}
+for (let k = 1; k <= 4; k++) {
+  const x = xs[n - 1] + (W - xs[n - 1]) * (k / 4);
+  pts.push([x, ys[n - 1] + (k / 4) * (230 - ys[n - 1]) + (rnd() - 0.5) * 30]);
+}
+const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+const area = `${line} L${W} ${H} L0 ${H} Z`;
+const nextIdx = states.findIndex((s) => s.state === 'next');
+const progressX = nextIdx === -1 ? W : xs[nextIdx];
+---
+
+<div class="season-profile">
+  <!-- Desktop: ridge -->
+  <div class="relative hidden lg:block" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${H}`} class="h-auto w-full overflow-visible" preserveAspectRatio="none">
+      <defs>
+        <clipPath id="sp-done"><rect x="0" y="0" width={progressX} height={H}></rect></clipPath>
+        <linearGradient id="sp-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#f4f2ee" stop-opacity=".09"></stop>
+          <stop offset="1" stop-color="#f4f2ee" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path d={area} fill="url(#sp-fill)"></path>
+      <path d={line} fill="none" stroke="#2e343a" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+      <path d={line} fill="none" stroke="#f2b124" stroke-width="2.5" clip-path="url(#sp-done)" vector-effect="non-scaling-stroke"></path>
+      {
+        states.map((s, i) => (
+          <line x1={xs[i]} x2={xs[i]} y1={ys[i]} y2={H} stroke="#2e343a" stroke-dasharray="3 5" vector-effect="non-scaling-stroke" />
+        ))
+      }
+    </svg>
+    {
+      states.map((s, i) => (
+        <span
+          class:list={[
+            'absolute size-4 -translate-x-1/2 -translate-y-1/2 rotate-45',
+            s.state === 'completed' && 'bg-oro',
+            s.state === 'next' && 'bg-oro ring-4 ring-oro/30 motion-safe:animate-pulse',
+            s.state === 'upcoming' && 'border-2 border-mist bg-ink',
+          ]}
+          style={`left:${(xs[i] / W) * 100}%; top:${(ys[i] / H) * 100}%`}
+        />
+      ))
+    }
+  </div>
+
+  <ol class="grid gap-px bg-rule lg:mt-2 lg:bg-transparent" style={`grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); --cols-lg: ${n}`}>
+    {
+      states.map(({ entry, state }) => {
+        const d = dateParts(entry.data.date, lang);
+        return (
+          <li class="bg-ink lg:bg-transparent">
+            <a
+              href={href('event', lang, { slug: entry.id })}
+              class="group flex items-center gap-4 py-4 lg:flex-col lg:items-center lg:gap-1 lg:py-2 lg:text-center"
+            >
+              <span class="label w-16 shrink-0 lg:w-auto">
+                <span class:list={[state === 'upcoming' ? 'text-mist' : 'text-oro']}>
+                  {t('rd')}
+                  {String(entry.data.round).padStart(2, '0')}
+                </span>
+              </span>
+              <span class="min-w-0 flex-1 lg:flex-none">
+                <span class="display block text-[2rem] leading-none group-hover:text-oro xl:text-[2.4rem]">
+                  {entry.data.name}
+                </span>
+                <span class="data mt-1 block text-sm text-mist">
+                  {d.dd}.{d.mm}.{d.yyyy}
+                  {state === 'next' && <span class="ml-2 bg-oro px-1.5 py-0.5 text-ink">{t('status.next')}</span>}
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  @media (min-width: 64rem) {
+    ol {
+      --cols: var(--cols-lg);
+    }
+  }
+</style>

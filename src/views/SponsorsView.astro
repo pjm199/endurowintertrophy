@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SponsorWall from '../components/SponsorWall.astro';
+import Icon from '../components/Icon.astro';
+import { href, useTranslations } from '../lib/i18n';
+import { getEvents } from '../lib/events';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const events = await getEvents(site.season);
+
+// Only facts the site can stand behind – no invented audience numbers.
+const assets = it
+  ? [
+      ['Weekend di gara', `${events.length} tappe nel ${site.season}, ciascuna con paddock, palco partenze e premiazioni.`],
+      ['Territorio', 'Location dalla costa all’Appennino ligure: Sestri Levante, Valle dell’Ardesia, Genova Voltri, Val di Vara.'],
+      ['Community', 'Rider, squadre e famiglie: dalle categorie giovanili ai master, MTB muscolari ed e-bike.'],
+      ['Canali', 'Sito ufficiale, Instagram, Facebook e YouTube del circuito.'],
+    ]
+  : [
+      ['Race weekends', `${events.length} rounds in ${site.season}, each with a paddock, start stage and prize-giving.`],
+      ['Territory', 'Venues from the Ligurian coast to the Apennines: Sestri Levante, the Slate Valley, Genova Voltri, Val di Vara.'],
+      ['Community', 'Riders, teams and families: from youth categories to masters, bikes and e-bikes.'],
+      ['Channels', 'The official website plus the series’ Instagram, Facebook and YouTube.'],
+    ];
+---
+
+<BaseLayout
+  title={it ? 'Sponsor e partner' : 'Partners'}
+  description={
+    it
+      ? 'Gli sponsor e i partner dell’Enduro Winter Trophy. Scopri come sostenere il campionato di enduro MTB della Liguria.'
+      : 'The sponsors and partners of the Enduro Winter Trophy, and how to support Liguria’s MTB enduro championship.'
+  }
+  lang={lang}
+  alternates={{ it: '/sponsor/', en: '/en/partners/' }}
+  current="sponsors"
+>
+  <PageHero
+    kicker={`${t('season')} ${site.season}`}
+    title={t('nav.sponsors')}
+    lede={it ? 'Le aziende che rendono possibile ogni tappa.' : 'The companies that make every round possible.'}
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.sponsors') }]}
+  />
+  <section class="surface-paper">
+    <div class="container-x py-16 md:py-24">
+      <SponsorWall lang={lang} />
+    </div>
+  </section>
+  <section class="topo bg-ink" aria-labelledby="become-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 id="become-title" class="display display-md">{it ? 'Diventa partner' : 'Become a partner'}</h2>
+        <p class="lede mt-6 text-snow/85">
+          {it
+            ? 'Porta il tuo marchio sui sentieri dell’enduro ligure. Parliamone: costruiamo insieme la visibilità giusta per la tua azienda.'
+            : 'Put your brand on Liguria’s enduro trails. Let’s talk and build the right visibility for your company together.'}
+        </p>
+        <a href={`mailto:${site.email}?subject=${encodeURIComponent(it ? 'Sponsorizzazione Enduro Winter Trophy' : 'Enduro Winter Trophy partnership')}`} class="btn btn-primary mt-8">
+          {it ? 'Scrivici' : 'E-mail us'}
+          <Icon name="mail" size={18} />
+        </a>
+      </div>
+      <dl class="grid gap-px self-start bg-rule sm:grid-cols-2 lg:col-span-7">
+        {
+          assets.map(([k, v]) => (
+            <div class="bg-ink p-6">
+              <dt class="heading text-2xl uppercase text-oro">{k}</dt>
+              <dd class="mt-2 text-snow/80">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</BaseLayout>

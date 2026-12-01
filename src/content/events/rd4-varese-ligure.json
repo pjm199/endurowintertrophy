@@ -1,0 +1,80 @@
+{
+  "round": 4,
+  "season": 2026,
+  "name": "Varese Ligure",
+  "place": "Val di Vara (SP)",
+  "date": "2026-11-15",
+  "rescheduled": true,
+  "tagline": {
+    "it": "Benvenuti in Val di Vara, il polmone verde della Liguria.",
+    "en": "Welcome to Val di Vara, the green lung of Liguria."
+  },
+  "description": {
+    "it": "In una delle location inedite del circuito, il borgo rotondo di Varese farà da sfondo alla tappa più flow del circuito. Attenzione però… in Liguria nulla è semplice, nemmeno il flow!",
+    "en": "At one of the circuit's brand-new venues, the round village of Varese Ligure sets the scene for the flowiest round of the series. But beware… in Liguria nothing is easy, not even flow!"
+  },
+  "terrain": [
+    { "it": "Flow naturale", "en": "Natural flow" },
+    { "it": "Boschi", "en": "Woodland" },
+    { "it": "3 prove speciali", "en": "3 special stages" }
+  ],
+  "organizer": "A.s.d. Stai Fuori",
+  "organizerNote": {
+    "it": "In collaborazione con i trail builder locali Spuncia Cinghiali.",
+    "en": "Together with local trail builders Spuncia Cinghiali."
+  },
+  "results": [
+    { "label": { "it": "Classifica muscolari", "en": "Results – muscle bikes" }, "file": "/documenti/classifiche-2026/rd4-muscolari.pdf" },
+    { "label": { "it": "Classifica muscolari femminile", "en": "Results – women" }, "file": "/documenti/classifiche-2026/rd4-muscolari-femminile.pdf" },
+    { "label": { "it": "Classifica e-bike", "en": "Results – e-bike" }, "file": "/documenti/classifiche-2026/rd4-ebike.pdf" },
+    { "label": { "it": "Classifica allievi", "en": "Results – Allievi" }, "file": "/documenti/classifiche-2026/rd4-allievi.pdf" },
+    { "label": { "it": "Classifica esordienti / G.F.", "en": "Results – Esordienti" }, "file": "/documenti/classifiche-2026/rd4-esordienti-gf.pdf" },
+    { "label": { "it": "Distinta categorie", "en": "Category breakdown" }, "file": "/documenti/classifiche-2026/rd4-distinta-categorie.pdf" }
+  ],
+  "podiums": [
+    {
+      "label": { "it": "Assoluta maschile", "en": "Men" },
+      "riders": [
+        { "name": "Ruben Manfroni", "team": "Young Riderz Bike360 Pistoia" },
+        { "name": "Giovanni Valenti", "team": "Uischilaschi ASD" },
+        { "name": "Danilo Pennini", "team": "Dustdevils C.T. ASD" }
+      ]
+    },
+    {
+      "label": { "it": "Assoluta femminile", "en": "Women" },
+      "riders": [
+        { "name": "Gaia Ravaioli", "team": "Tessera giornaliera" },
+        { "name": "Giulia Montrucchio", "team": "A.S.D. Anemos" }
+      ],
+      "note": {
+        "it": "La classifica ufficiale femminile muscolari riporta due atlete classificate.",
+        "en": "The official women's classification lists two finishers."
+      }
+    },
+    {
+      "label": { "it": "Assoluta e-bike", "en": "E-bike" },
+      "riders": [
+        { "name": "Loris De Maio", "team": "Young Riderz Bike360 Pistoia" },
+        { "name": "Rocco Bocelli", "team": "Young Riderz Bike360 Pistoia" },
+        { "name": "Enrico Giambruno", "team": "Team Blu Belga" }
+      ]
+    }
+  ],
+  "report": "rd4-varese-ligure-report",
+  "cover": "../../assets/photos/rd4-varese-piazza.jpg",
+  "coverAlt": {
+    "it": "Rider e bici nella piazza di Varese Ligure, sotto il castello, prima della partenza della quarta tappa",
+    "en": "Riders and bikes in the square of Varese Ligure, beneath the castle, before the start of round four"
+  },
+  "gallery": [
+    { "src": "../../assets/photos/rd4-varese-start-rider.jpg", "alt": { "it": "Rider sorridente con casco integrale sul palco partenze, tabella numero 080", "en": "Smiling rider in a full-face helmet on the start ramp, number plate 080" } },
+    { "src": "../../assets/photos/rd4-varese-start-ramp.jpg", "alt": { "it": "Due rider e-bike al palco partenze in piazza, con il backdrop Enduro Winter Trophy 2026", "en": "Two e-bike riders at the start ramp in the square, with the Enduro Winter Trophy 2026 backdrop" } },
+    { "src": "../../assets/photos/rd4-varese-piazza.jpg", "alt": { "it": "Paddock nella piazza di Varese Ligure con rider e bandiere degli sponsor", "en": "Paddock in the square of Varese Ligure with riders and sponsor flags" } },
+    { "src": "../../assets/photos/rd4-varese-torre-pickup.jpg", "alt": { "it": "Pick-up carico di mountain bike davanti alla torre del castello di Varese Ligure", "en": "Pick-up truck loaded with mountain bikes in front of the castle tower in Varese Ligure" } }
+  ],
+  "toConfirm": [
+    "Report headline credits 'ASD Spuncia Cinghiali' while the body credits ASD Stai Fuori as organiser.",
+    "Report names Greta Catalano 3rd woman; official PDF lists 2 classified women – podium shows the PDF.",
+    "Team names normalised from the official result PDF (e.g. 'A SP.DILETTANTISTICA ANEMOS' → 'A.S.D. Anemos')."
+  ]
+}

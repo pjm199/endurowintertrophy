@@ -1,0 +1,583 @@
+---
+import { Picture, Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import RoundPlate from '../components/RoundPlate.astro';
+import Podium from '../components/Podium.astro';
+import DocList from '../components/DocList.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { formatDate, weekday, entryDeadline, todayRome } from '../lib/dates';
+import { getEvents, registrationOpen, roundLabel, type EventEntry } from '../lib/events';
+import { site } from '../data/site';
+import { eur } from '../lib/format';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  entry: EventEntry;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const e = entry.data;
+
+const events = await getEvents(e.season);
+const idx = events.findIndex((x) => x.id === entry.id);
+const prev = events[idx - 1];
+const next = events[idx + 1];
+const completed = e.date < todayRome();
+const open = registrationOpen(entry);
+const dl = entryDeadline(e.date);
+const report = e.report ? await getEntry(e.report) : undefined;
+const url = href('event', lang, { slug: entry.id });
+
+const sections = [
+  { id: 'info', label: it ? 'Info' : 'Info', show: true },
+  { id: 'iscrizioni', label: t('nav.entries'), show: !completed && (!!e.registrationUrl || !!e.fees) },
+  { id: 'programma', label: t('event.programme'), show: !!e.schedule },
+  { id: 'percorso', label: t('event.course'), show: !!e.course || (!completed && !!e.courseNotice) },
+  { id: 'documenti', label: it ? 'Moduli' : 'Forms', show: !completed },
+  { id: 'risultati', label: t('event.results'), show: completed },
+  { id: 'galleria', label: t('event.gallery'), show: completed },
+].filter((s) => s.show);
+
+const maxDown = e.course ? Math.max(...e.course.stages.map((s) => s.down)) : 0;
+const pageTitle = `${roundLabel(e.round)} ${e.name} – ${formatDate(e.date, lang)}`;
+const description = it
+  ? `${roundLabel(e.round)} Enduro Winter Trophy ${e.season}: gara di enduro MTB a ${e.name}, ${e.place}, ${formatDate(e.date, lang)}. ${completed ? 'Risultati, podi e classifiche.' : 'Programma, iscrizioni su ENDU, percorso e informazioni.'}`
+  : `${roundLabel(e.round)} of the ${e.season} Enduro Winter Trophy: MTB enduro race at ${e.name}, ${e.place}, Italy, ${formatDate(e.date, lang)}. ${completed ? 'Results and podiums.' : 'Programme, entries on ENDU, course and info.'}`;
+
+const eventLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: `${site.name} ${e.season} – ${roundLabel(e.round)} ${e.name}`,
+  description: l(e.description, lang),
+  startDate: e.date,
+  endDate: e.date,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: e.rescheduled ? 'https://schema.org/EventRescheduled' : 'https://schema.org/EventScheduled',
+  sport: 'Mountain bike enduro',
+  url: new URL(url, site.url).href,
+  location: {
+    '@type': 'Place',
+    name: e.venue?.name ?? e.name,
+    address: {
+      '@type': 'PostalAddress',
+      ...(e.venue?.address ? { streetAddress: e.venue.address } : {}),
+      addressLocality: e.place,
+      addressRegion: 'Liguria',
+      addressCountry: 'IT',
+    },
+  },
+  organizer: e.organizer
+    ? { '@type': 'SportsOrganization', name: e.organizer }
+    : { '@id': `${site.url}/#organization` },
+  superEvent: { '@id': `${site.url}/#organization` },
+  ...(e.fees && e.registrationUrl
+    ? {
+        offers: e.fees.map((f) => ({
+          '@type': 'Offer',
+          name: l(f.label, lang),
+          price: f.price,
+          priceCurrency: 'EUR',
+          url: e.registrationUrl,
+          validThrough: dl.instant,
+        })),
+      }
+    : {}),
+};
+const crumbsLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(href('home', lang), site.url).href },
+    { '@type': 'ListItem', position: 2, name: t('nav.calendar'), item: new URL(href('calendar', lang), site.url).href },
+    { '@type': 'ListItem', position: 3, name: `${roundLabel(e.round)} ${e.name}` },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  lang={lang}
+  alternates={{ it: href('event', 'it', { slug: entry.id }), en: href('event', 'en', { slug: entry.id }) }}
+  ogImage={e.cover ?? e.poster}
+  jsonLd={[eventLd, crumbsLd]}
+  current="calendar"
+>
+  <!-- HERO -->
+  <section class="topo relative isolate overflow-hidden border-b border-rule bg-ink">
+    {
+      e.cover && (
+        <div class="absolute inset-0 -z-10">
+          <Picture
+            src={e.cover}
+            formats={['avif', 'webp']}
+            widths={[640, 1024, 1600, 2200]}
+            sizes="100vw"
+            alt=""
+            loading="eager"
+            fetchpriority="high"
+            class="h-full w-full object-cover opacity-45"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
+        </div>
+      )
+    }
+    <div class="container-x pb-12 pt-8 md:pb-16">
+      <nav aria-label="Breadcrumb">
+        <ol class="label flex flex-wrap items-center gap-2 text-mist">
+          <li><a href={href('home', lang)} class="hover:text-snow">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={href('calendar', lang)} class="hover:text-snow">{t('nav.calendar')}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-snow">{roundLabel(e.round)}</li>
+        </ol>
+      </nav>
+
+      <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-3">
+            <RoundPlate round={e.round} size="lg" />
+            <div class="flex flex-col gap-2">
+              {completed && <span class="label w-fit border border-snow/40 px-2 py-1">{t('status.completed')}</span>}
+              {!completed && e.rescheduled && <span class="label w-fit bg-ruggine px-2 py-1 text-white">{t('status.rescheduled')}</span>}
+              {open && <span class="label w-fit bg-oro px-2 py-1 text-ink" data-until={dl.instant}>{t('status.open')}</span>}
+            </div>
+          </div>
+          <h1 class="display display-xl mt-6">{e.name}</h1>
+          <p class="label mt-4 text-mist">{e.place} · Enduro Winter Trophy {e.season}</p>
+          <p class="lede mt-6 max-w-2xl">{l(e.tagline, lang)}</p>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="chamfer bg-snow p-6 text-ink [--cut:22px]">
+          <dl>
+            <div>
+              <dt class="label text-graphite">{t('event.when')}</dt>
+              <dd class="heading mt-1 text-2xl">
+                <time datetime={e.date}><span class="capitalize">{weekday(e.date, lang)}</span><br />{formatDate(e.date, lang)}</time>
+              </dd>
+            </div>
+            <div class="mt-4 border-t border-rule-light pt-4">
+              <dt class="label text-graphite">{t('event.where')}</dt>
+              <dd class="heading mt-1 text-xl">{e.venue?.name ?? e.name}</dd>
+              <dd class="text-sm text-graphite">{e.venue?.address ?? e.place}</dd>
+            </div>
+            {
+              open && (
+                <div class="mt-4 border-t border-rule-light pt-4" data-until={dl.instant}>
+                  <dt class="label text-graphite">{t('deadline')}</dt>
+                  <dd class="heading mt-1 text-xl">
+                    {formatDate(dl.thursday, lang, { weekday: 'long', year: undefined })} · 24:00
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+            <div class="mt-6 flex flex-col gap-3">
+              {
+                open && (
+                  <a href={e.registrationUrl} class="btn btn-primary justify-between" rel="noopener" data-until={dl.instant}>
+                    {t('cta.register')}
+                    <Icon name="external" size={18} />
+                  </a>
+                )
+              }
+              {
+                completed && e.results.length > 0 && (
+                  <a href="#risultati" class="btn btn-dark justify-between">
+                    {t('event.results')}
+                    <Icon name="arrow-down" size={18} />
+                  </a>
+                )
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IN-PAGE NAV -->
+  {
+    sections.length > 1 && (
+      <nav
+        aria-label={it ? 'Sezioni della pagina' : 'Page sections'}
+        class="sticky top-[var(--header-h)] z-40 border-b border-rule bg-ink/95"
+      >
+        <ul class="container-x flex gap-1 overflow-x-auto py-1 [scrollbar-width:none]">
+          {sections.map((s) => (
+            <li class="shrink-0">
+              <a href={`#${s.id}`} class="heading block px-3 py-3 text-sm uppercase tracking-wide text-snow/80 hover:text-oro">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  <!-- INFO -->
+  <section id="info" class="surface-light scroll-mt-32" aria-labelledby="info-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 id="info-title" class="display display-md">{it ? 'La tappa' : 'The race'}</h2>
+        <p class="lede mt-6">{l(e.description, lang)}</p>
+        {
+          e.terrain.length > 0 && (
+            <ul class="mt-8 flex flex-wrap gap-2" aria-label={it ? 'Caratteristiche' : 'Characteristics'}>
+              {e.terrain.map((tag) => (
+                <li class="label border border-ink px-3 py-2">{l(tag, lang)}</li>
+              ))}
+            </ul>
+          )
+        }
+        {
+          e.poster && (
+            <div class="mt-12 max-w-md">
+              <Image
+                src={e.poster}
+                alt={l(e.posterAlt, lang)}
+                widths={[400, 600, 900]}
+                sizes="(min-width: 64rem) 28rem, 100vw"
+                class="h-auto w-full shadow-[12px_12px_0_var(--color-oro)]"
+              />
+            </div>
+          )
+        }
+      </div>
+      <div class="self-start lg:col-span-5">
+      <dl class="border-t-2 border-ink">
+        {
+          (
+            [
+              [t('event.when'), `${weekday(e.date, lang)} ${formatDate(e.date, lang)}`],
+              [t('event.where'), e.place],
+              e.venue ? [t('event.venue'), `${e.venue.name}${e.venue.address ? ` – ${e.venue.address}` : ''}`] : null,
+              e.organizer ? [t('event.organizer'), `${e.organizer}${e.organizerNote ? ` — ${l(e.organizerNote, lang)}` : ''}`] : null,
+              [it ? 'Tipo di gara' : 'Race type', it ? 'Gara regionale enduro FCI · MTB ed e-bike' : 'FCI regional enduro race · bikes & e-bikes'],
+              e.fciIds ? [t('event.fci'), `${e.fciIds.enduro}${e.fciIds.ebike ? ` · ${t('event.fci.ebike')} ${e.fciIds.ebike}` : ''}`] : null,
+            ].filter(Boolean) as [string, string][]
+          ).map(([k, v]) => (
+            <div class="grid gap-1 border-b border-rule-light py-4 sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <dt class="label pt-1 text-graphite">{k}</dt>
+              <dd class="first-letter:uppercase">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+        {
+          e.venue?.mapsUrl && (
+            <div class="py-5">
+              <a href={e.venue.mapsUrl} rel="noopener" class="btn btn-ghost">
+                <Icon name="pin" size={18} />
+                {t('cta.map')}
+              </a>
+            </div>
+          )
+        }
+        {
+          !e.venue && !completed && (
+            <p class="py-4 text-sm text-graphite">{it ? 'Ritrovo e logistica: ' : 'Race HQ & logistics: '}{t('event.notPublished')}</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ENTRIES -->
+  {
+    sections.some((s) => s.id === 'iscrizioni') && (
+      <section id="iscrizioni" class="topo scroll-mt-32 bg-ink" aria-labelledby="entries-title">
+        <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 id="entries-title" class="display display-md">{t('nav.entries')}</h2>
+            <p class="mt-6 text-snow/85">
+              {it
+                ? 'Iscrizioni solo on-line su ENDU, entro le ore 24:00 del giovedì precedente la gara. Non sono previsti iscrizione o pagamento sul campo gara. La quota non è rimborsabile.'
+                : 'Entries are online only, on ENDU, by midnight on the Thursday before the race. No on-site entries or payments. Fees are non-refundable.'}
+            </p>
+            <p class="mt-4 text-sm text-mist">
+              {it
+                ? 'Le iscrizioni possono chiudere prima del termine se si raggiunge il numero massimo di iscritti (Regolamento, art. 6).'
+                : 'Entries may close early if the field limit is reached (Regulations, art. 6).'}
+            </p>
+            {open && (
+              <a href={e.registrationUrl} class="btn btn-primary mt-8" rel="noopener" data-until={dl.instant}>
+                {t('cta.register')} · {roundLabel(e.round)}
+                <Icon name="external" size={18} />
+              </a>
+            )}
+          </div>
+          {e.fees && (
+            <div class="lg:col-span-6 lg:col-start-7">
+              <h3 class="label text-oro">{t('event.fees')}</h3>
+              <ul class="mt-4 border-t border-snow/60">
+                {e.fees.map((f) => (
+                  <li class="grid grid-cols-[1fr_auto] items-baseline gap-4 border-b border-rule py-5">
+                    <span>
+                      <span class="heading block text-xl uppercase">{l(f.label, lang)}</span>
+                      {f.note && <span class="mt-1 block text-sm text-mist">{l(f.note, lang)}</span>}
+                    </span>
+                    <span class="display text-5xl text-oro">{eur(f.price, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- PROGRAMME -->
+  {
+    e.schedule && (
+      <section id="programma" class="surface-paper scroll-mt-32" aria-labelledby="programme-title">
+        <div class="container-x py-16 md:py-24">
+          <h2 id="programme-title" class="display display-md">
+            {it ? 'Programma & procedure di gara' : 'Programme & race procedures'}
+          </h2>
+          <div class="mt-12 grid gap-12 lg:grid-cols-2">
+            {e.schedule.map((d) => (
+              <div>
+                <h3 class="heading text-3xl">
+                  <time datetime={d.day}>
+                    <span class="capitalize">{weekday(d.day, lang)}</span> {formatDate(d.day, lang, { year: undefined })}
+                  </time>
+                </h3>
+                {d.location && <p class="mt-1 text-sm text-graphite">{d.location}</p>}
+                <ol class="mt-6 border-t-2 border-ink">
+                  {d.items.map((item) => (
+                    <li class="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-rule-light py-3.5">
+                      <span class="data text-[0.95rem]">{item.time}</span>
+                      <span>{l(item.text, lang)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+          {e.scheduleNotes.length > 0 && (
+            <div class="mt-12 max-w-4xl space-y-3 border-l-4 border-oro pl-5 text-sm text-graphite">
+              {e.scheduleNotes.map((n) => (
+                <p>{l(n, lang)}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- COURSE -->
+  {
+    sections.some((s) => s.id === 'percorso') && (
+      <section id="percorso" class="topo scroll-mt-32 bg-ink" aria-labelledby="course-title">
+        <div class="container-x py-16 md:py-24">
+          <h2 id="course-title" class="display display-md">{t('event.course')}</h2>
+          {!e.course && e.courseNotice && (
+            <div class="mt-10 flex max-w-3xl items-start gap-5 border border-rule p-6 md:p-8">
+              <Icon name="mountain" size={36} class="shrink-0 text-oro" />
+              <div>
+                <p class="heading text-2xl uppercase">{t('event.courseSoon')}</p>
+                <p class="mt-2 text-snow/80">{l(e.courseNotice, lang)}</p>
+              </div>
+            </div>
+          )}
+          {e.course && (
+            <>
+              <h3 class="label mt-12 text-oro">{t('event.stages')}</h3>
+              <ol class="mt-4 grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-4">
+                {e.course.stages.map((s) => (
+                  <li class="flex flex-col bg-ink p-6">
+                    <span class="display text-6xl text-oro">{s.code}</span>
+                    <span class="heading mt-2 text-2xl uppercase">{s.name}</span>
+                    <dl class="data mt-6 grid grid-cols-3 gap-2 text-sm">
+                      <div>
+                        <dt class="label text-mist">km</dt>
+                        <dd class="text-lg">{s.km.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB')}</dd>
+                      </div>
+                      <div>
+                        <dt class="label text-mist">D+</dt>
+                        <dd class="text-lg">{s.up} m</dd>
+                      </div>
+                      <div>
+                        <dt class="label text-mist">D−</dt>
+                        <dd class="text-lg">{s.down} m</dd>
+                      </div>
+                    </dl>
+                    <div class="mt-4 h-1.5 bg-rule" aria-hidden="true">
+                      <div class="h-full bg-oro" style={`width:${(s.down / maxDown) * 100}%`} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <h3 class="label mt-14 text-oro">{t('event.loops')}</h3>
+              <div class="mt-4 overflow-x-auto" tabindex="0" role="region" aria-label={t('event.loops')}>
+                <table class="w-full min-w-[36rem] text-left">
+                  <thead class="label text-mist">
+                    <tr class="border-b border-snow/60">
+                      <th scope="col" class="py-3 pr-4 font-medium">{it ? 'Giro' : 'Loop'}</th>
+                      <th scope="col" class="py-3 pr-4 font-medium">PS</th>
+                      <th scope="col" class="py-3 pr-4 text-right font-medium">km</th>
+                      <th scope="col" class="py-3 pr-4 text-right font-medium">D+</th>
+                      <th scope="col" class="py-3 text-right font-medium">D−</th>
+                    </tr>
+                  </thead>
+                  <tbody class="data">
+                    {e.course.loops.map((lp) => (
+                      <tr class="border-b border-rule">
+                        <th scope="row" class="heading py-4 pr-4 font-sans text-lg font-bold uppercase">{l(lp.label, lang)}</th>
+                        <td class="py-4 pr-4">{lp.stages.join(' · ')}</td>
+                        <td class="py-4 pr-4 text-right">{lp.km?.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB')}</td>
+                        <td class="py-4 pr-4 text-right">{lp.up} m</td>
+                        <td class="py-4 text-right">{lp.down} m</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {e.course.notes.map((n) => (
+                <p class="mt-6 max-w-3xl text-sm text-mist">{l(n, lang)}</p>
+              ))}
+            </>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- FORMS -->
+  {
+    !completed && (
+      <section id="documenti" class="surface-light scroll-mt-32" aria-labelledby="docs-title">
+        <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 id="docs-title" class="display display-md">{it ? 'Prima di partire' : 'Before you race'}</h2>
+            <p class="mt-6 text-graphite">
+              {it
+                ? 'Moduli da stampare, compilare e consegnare in segreteria gara, e la richiesta dello spazio gazebo per le squadre (entro la chiusura iscrizioni).'
+                : 'Forms to print, fill in and hand in at the race office (Italian), plus the team gazebo request (before entries close).'}
+            </p>
+          </div>
+          <div class="lg:col-span-7">
+            <DocList
+              docs={[
+                { label: it ? 'Richiesta spazio gazebo' : 'Team gazebo request', href: site.forms.gazebo, kind: 'form', note: it ? 'entro la chiusura iscrizioni' : 'before entries close' },
+                { label: it ? 'Dichiarazione di conformità e-bike' : 'E-bike compliance declaration', href: site.forms.ebikeCompliance, note: it ? 'obbligatoria per e-bike' : 'required for e-bikes' },
+                { label: it ? 'Modulo action cam' : 'Action cam waiver', href: site.forms.actionCam, note: it ? 'se usi una action cam' : 'if you ride with a camera' },
+                { label: t('nav.rules'), href: href('rules', lang) },
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- RESULTS -->
+  {
+    completed && (
+      <section id="risultati" class="surface-paper scroll-mt-32" aria-labelledby="results-title">
+        <div class="container-x py-16 md:py-24">
+          <h2 id="results-title" class="display display-md">{t('event.results')}</h2>
+          {e.podiums.length > 0 && (
+            <div class="mt-12 grid gap-10 md:grid-cols-3">
+              {e.podiums.map((p) => (
+                <Podium podium={p} lang={lang} />
+              ))}
+            </div>
+          )}
+          <div class="mt-14 grid gap-10 lg:grid-cols-12">
+            <div class="lg:col-span-7">
+              <h3 class="label">{it ? 'Classifiche ufficiali' : 'Official results'}</h3>
+              {e.results.length > 0 ? (
+                <DocList class="mt-4" docs={e.results.map((r) => ({ label: l(r.label, lang), href: r.file }))} />
+              ) : (
+                <p class="mt-4 text-graphite">{t('event.notPublished')}</p>
+              )}
+              <p class="mt-4 text-xs text-graphite">{t('event.resultsSource')}</p>
+            </div>
+            {report && (
+              <a
+                href={href('news', 'it', { slug: report.id })}
+                hreflang="it"
+                class="group self-start border-t-2 border-ink pt-4 lg:col-span-4 lg:col-start-9"
+              >
+                <span class="label text-graphite">{t('event.report')}</span>
+                <span class="heading mt-2 block text-2xl uppercase group-hover:underline">{report.data.title}</span>
+                <span class="mt-2 block text-graphite">{report.data.excerpt}</span>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold uppercase">
+                  {t('cta.readMore')} <Icon name="arrow" size={18} />
+                </span>
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- GALLERY -->
+  {
+    completed && (
+      <section id="galleria" class="scroll-mt-32 bg-ink" aria-labelledby="gallery-title">
+        <div class="container-x py-16 md:py-24">
+          <h2 id="gallery-title" class="display display-md">{t('event.gallery')}</h2>
+          {e.gallery.length > 0 ? (
+            <ul class="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+              {e.gallery.map((g, i) => (
+                <li class:list={[i === 2 && 'col-span-2 md:row-span-2']}>
+                  <Picture
+                    src={g.src}
+                    formats={['avif', 'webp']}
+                    widths={[320, 640, 1024]}
+                    sizes={i === 2 ? '(min-width: 48rem) 50vw, 100vw' : '(min-width: 48rem) 25vw, 50vw'}
+                    alt={l(g.alt, lang)}
+                    class:list={['h-full w-full object-cover', i === 2 ? 'aspect-[3/2] md:aspect-auto' : 'aspect-[3/4]']}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="mt-12 grid gap-3 md:grid-cols-3">
+              <PhotoSlot id={`RD${e.round}-A`} lang={lang} class="aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto" brief={it ? `Azione in prova speciale, ${e.name} ${e.season} (orizzontale)` : `Special-stage action, ${e.name} ${e.season} (landscape)`} />
+              <PhotoSlot id={`RD${e.round}-B`} lang={lang} class="aspect-[4/3]" brief={it ? 'Paddock / partenza' : 'Paddock / start'} />
+              <PhotoSlot id={`RD${e.round}-C`} lang={lang} class="aspect-[4/3]" brief={it ? 'Podio e premiazioni' : 'Podium & prize-giving'} />
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- PREV / NEXT -->
+  <nav aria-label={it ? 'Altre tappe' : 'Other rounds'} class="border-t border-rule bg-ink">
+    <div class="container-x grid sm:grid-cols-2">
+      {
+        prev ? (
+          <a href={href('event', lang, { slug: prev.id })} class="group flex flex-col gap-2 border-rule py-10 sm:border-r sm:pr-8">
+            <span class="label text-mist">← {t('event.prev')} · {roundLabel(prev.data.round)}</span>
+            <span class="display text-5xl group-hover:text-oro">{prev.data.name}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={href('event', lang, { slug: next.id })} class="group flex flex-col gap-2 border-t border-rule py-10 sm:border-t-0 sm:pl-8 sm:text-right">
+            <span class="label text-mist">{t('event.next')} · {roundLabel(next.data.round)} →</span>
+            <span class="display text-5xl group-hover:text-oro">{next.data.name}</span>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</BaseLayout>

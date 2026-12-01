@@ -1,0 +1,67 @@
+---
+/** Inner-page header: breadcrumb trail, kicker, display title, lede, optional aside. */
+import { site } from '../data/site';
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  kicker?: string;
+  title: string;
+  lede?: string;
+  crumbs: Crumb[];
+  size?: 'lg' | 'xl';
+}
+const { kicker, title, lede, crumbs, size = 'lg' } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, site.url).href } : {}),
+  })),
+};
+---
+
+<section class="topo relative overflow-hidden border-b border-rule bg-ink">
+  <div class="container-x pb-12 pt-8 md:pb-16 md:pt-10">
+    <nav aria-label="Breadcrumb">
+      <ol class="label flex flex-wrap items-center gap-x-2 gap-y-1 text-mist">
+        {
+          crumbs.map((c, i) => (
+            <li class="flex items-center gap-2">
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {c.href ? (
+                <a href={c.href} class="hover:text-snow">
+                  {c.label}
+                </a>
+              ) : (
+                <span aria-current="page" class="text-snow">
+                  {c.label}
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end md:mt-14">
+      <div class:list={[Astro.slots.has('aside') ? 'lg:col-span-8' : 'lg:col-span-12']}>
+        {kicker && <p class="label mb-5 text-oro">{kicker}</p>}
+        <h1 class:list={['display', size === 'xl' ? 'display-xl' : 'display-lg']}>{title}</h1>
+        {lede && <p class="lede mt-6 max-w-2xl text-snow/85">{lede}</p>}
+        <slot />
+      </div>
+      {
+        Astro.slots.has('aside') && (
+          <div class="lg:col-span-4">
+            <slot name="aside" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>

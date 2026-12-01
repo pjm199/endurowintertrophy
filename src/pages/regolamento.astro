@@ -1,0 +1,86 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/i18n';
+import { site } from '../data/site';
+
+const entry = await getEntry('regulations', 'regolamento-2026');
+if (!entry) throw new Error('Regolamento 2026 missing');
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout
+  title={`Regolamento ${entry.data.season}`}
+  description={`Regolamento ufficiale Enduro Winter Trophy ${entry.data.season}: partecipanti, categorie, tessera giornaliera, iscrizioni, equipaggiamento, e-bike, percorso, punteggi, classifiche e paddock.`}
+  lang="it"
+  alternates={{ it: '/regolamento/', en: '/en/rules/' }}
+  current="rules"
+>
+  <PageHero
+    kicker={`Testo ufficiale · stagione ${entry.data.season}`}
+    title={entry.data.title}
+    lede="Il circuito è organizzato nel rispetto delle norme FCI vigenti. Per quanto non espressamente indicato valgono le disposizioni federali nazionali e i regolamenti UCI richiamati."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Regolamento' }]}
+  >
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={site.fci.regulations} rel="noopener" class="btn btn-ghost">
+        Norme FCI fuoristrada
+        <Icon name="external" size={18} />
+      </a>
+      <a href={href('faq', 'it')} class="btn btn-ghost">
+        FAQ
+        <Icon name="arrow" size={18} class="arrow" />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="surface-paper">
+    <div class="container-x grid gap-10 py-12 md:py-20 lg:grid-cols-12">
+      <div class="lg:col-span-3">
+        <details class="group border-y border-ink lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:border-0" open>
+          <summary class="label flex cursor-pointer list-none items-center justify-between py-4 lg:pointer-events-none lg:py-0">
+            Indice
+            <Icon name="plus" size={18} class="transition-transform group-open:rotate-45 lg:hidden" />
+          </summary>
+          <nav aria-label="Indice del regolamento" class="pb-4 lg:mt-4 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
+            <ol class="space-y-1 text-[0.95rem]">
+              {
+                toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} data-toc={h.slug} class="block border-l-2 border-transparent py-1 pl-3 text-graphite hover:text-ink data-[active]:border-oro-deep data-[active]:text-ink">
+                      {h.text}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+        </details>
+      </div>
+      <article class="prose-ewt lg:col-span-8 lg:col-start-5" id="regolamento">
+        <Content />
+      </article>
+    </div>
+  </section>
+
+  <script>
+    // Highlight the current article in the ToC.
+    const links = new Map(
+      [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc!, a]),
+    );
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('data-active'));
+          links.get(e.target.id)?.setAttribute('data-active', '');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    document.querySelectorAll('#regolamento h2[id]').forEach((h) => obs.observe(h));
+  </script>
+</BaseLayout>

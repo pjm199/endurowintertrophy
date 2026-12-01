@@ -1,0 +1,75 @@
+---
+/** Calendar row – reads like a line on a race board. */
+import Icon from './Icon.astro';
+import RoundPlate from './RoundPlate.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { dateParts, weekday, entryDeadline } from '../lib/dates';
+import { registrationOpen, type EventEntry, type EventState } from '../lib/events';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  entry: EventEntry;
+  state: EventState;
+  lang: Lang;
+  headingLevel?: 'h2' | 'h3';
+}
+const { entry, state, lang, headingLevel: H = 'h2' } = Astro.props;
+const t = useTranslations(lang);
+const e = entry.data;
+const d = dateParts(e.date, lang);
+const url = href('event', lang, { slug: entry.id });
+const open = registrationOpen(entry);
+---
+
+<article
+  class:list={[
+    'group relative grid grid-cols-[auto_1fr] gap-x-5 gap-y-4 border-t border-rule py-8 md:grid-cols-[7rem_11rem_1fr_auto] md:items-center md:gap-x-8',
+    state === 'next' && 'bg-slate -mx-[var(--gutter)] px-[var(--gutter)]',
+  ]}
+>
+  <RoundPlate round={e.round} tone={state === 'completed' ? 'outline' : 'gold'} />
+
+  <p class="data text-sm uppercase text-mist md:order-none md:text-base">
+    <time datetime={e.date}>
+      <span class="display block text-[2.75rem] leading-none text-snow">{d.dd} {d.mon}</span>
+      <span class="mt-1 block">{weekday(e.date, lang)} · {d.yyyy}</span>
+    </time>
+  </p>
+
+  <div class="col-span-2 md:col-span-1">
+    <div class="flex flex-wrap items-center gap-2">
+      {state === 'next' && <span class="label bg-oro px-2 py-1 text-ink">{t('status.next')}</span>}
+      {state === 'completed' && <span class="label border border-rule px-2 py-1 text-mist">{t('status.completed')}</span>}
+      {e.rescheduled && state !== 'completed' && <span class="label bg-ruggine px-2 py-1 text-white">{t('status.rescheduled')}</span>}
+    </div>
+    <H class="display mt-3 text-[clamp(2.4rem,5vw,4rem)]">
+      <a href={url} class="after:absolute after:inset-0 group-hover:text-oro">{e.name}</a>
+    </H>
+    <p class="label mt-2 text-mist">{e.place}</p>
+    <p class="mt-3 max-w-2xl text-snow/80">{l(e.tagline, lang)}</p>
+  </div>
+
+  <div class="relative z-10 col-span-2 flex flex-wrap gap-3 md:col-span-1 md:justify-end">
+    {
+      open && (
+        <a href={e.registrationUrl} class="btn btn-primary" rel="noopener" data-until={entryDeadline(e.date).instant}>
+          {t('cta.registerShort')}
+          <Icon name="external" size={18} />
+        </a>
+      )
+    }
+    {
+      state === 'completed' && e.results.length > 0 ? (
+        <a href={`${url}#risultati`} class="btn btn-ghost">
+          {t('event.results')}
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+      ) : (
+        <a href={url} class="btn btn-ghost">
+          {t('cta.details')}
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+      )
+    }
+  </div>
+</article>

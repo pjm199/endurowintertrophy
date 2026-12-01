@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { getEvents } from '../lib/events';
+import { dateParts } from '../lib/dates';
+import { site } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const events = await getEvents(site.season);
+
+// Categories – Regolamento 2026, art. 4 (codes and age bands verbatim).
+const categories = [
+  {
+    group: it ? 'Agonistiche giovanili' : 'Youth (competitive)',
+    rows: [['ES', 'Esordiente', '13–14'], ['AL', 'Allievo', '15–16'], ['ED', 'Donna Esordiente', '13–14'], ['DA', 'Donna Allieva', '15–16']],
+  },
+  {
+    group: it ? 'Agonistiche internazionali' : 'International (competitive)',
+    rows: [['JU', 'Juniores', '17–18'], ['UN', 'Under 23', '19–22'], ['EL', 'Élite', '23+'], ['DJ', 'Donna Junior', '17–18'], ['DE', 'Donna Elite', '19+']],
+  },
+  {
+    group: it ? 'Amatoriali master' : 'Amateur masters',
+    rows: [
+      ['JMT / JWS', 'Junior Sport / Junior Women Sport', '17–18'],
+      ['ELMT / EWS', 'Élite Sport / Élite Women Sport', '19–29'],
+      ['M1–M10', 'Master / Master Women', it ? '30 → 75+ (fasce di 5 anni)' : '30 → 75+ (5-year bands)'],
+    ],
+  },
+  {
+    group: 'E-bike',
+    rows: [['EB1', 'E-bike', '17–30'], ['EB2', 'E-bike', '31–37'], ['EB3', 'E-bike', '38–44'], ['EB4', 'E-bike', '45–53'], ['EB5', 'E-bike', '54+'], ['EBW', it ? 'E-bike femminile' : 'E-bike women', it ? 'categoria unica' : 'single category']],
+  },
+];
+
+const format = it
+  ? [
+      ['Trasferimenti', 'Tratti di collegamento non cronometrati, da percorrere entro il tempo assegnato. Spesso su strade aperte al traffico: vale il codice della strada.'],
+      ['Prove speciali', 'Da 3 PS in su, cronometrate, prevalentemente in discesa su sterrato tecnico. Per le categorie giovanili 2–3 PS.'],
+      ['Controlli orari', 'Chi arriva in ritardo al C.O. è penalizzato di 60 secondi per ogni minuto o frazione.'],
+      ['Classifica', 'Somma dei tempi delle prove speciali più eventuali penalità. Il percorso è svelato il venerdì della settimana prima della gara.'],
+    ]
+  : [
+      ['Liaison stages', 'Untimed transfers ridden within an allotted time, often on open roads where traffic rules apply.'],
+      ['Special stages', 'At least 3 timed stages, mostly descending on technical dirt. Youth categories race 2–3 stages.'],
+      ['Time controls', 'Late arrival at a time control costs 60 seconds per minute (or part of a minute).'],
+      ['Result', 'Sum of special-stage times plus penalties. The course is revealed on the Friday of the week before the race.'],
+    ];
+---
+
+<BaseLayout
+  title={it ? 'Il campionato – format, categorie e territorio' : 'The championship – format, categories & territory'}
+  description={
+    it
+      ? 'Enduro Winter Trophy: dal 2016 il campionato regionale di enduro MTB della Liguria. Come funziona una gara enduro, categorie FCI, e-bike, punteggi e le location del circuito.'
+      : 'Enduro Winter Trophy: since 2016, the regional MTB enduro championship of Liguria, Italy. How an enduro race works, FCI categories, e-bikes, points and venues.'
+  }
+  lang={lang}
+  alternates={{ it: '/campionato/', en: '/en/championship/' }}
+  current="championship"
+>
+  <PageHero
+    kicker={it ? `Dal ${site.foundedYear}` : `Since ${site.foundedYear}`}
+    title={t('nav.championship')}
+    lede={
+      it
+        ? "L'essenza dell'enduro race ligure, senza compromessi: un circuito di gare regionali FCI tra la costa e l'Appennino, aperto a MTB muscolari ed e-bike, dai 13 anni ai master."
+        : 'The essence of Ligurian enduro racing, no compromises: a series of FCI regional races between the coast and the Apennines, open to bikes and e-bikes, from age 13 to masters.'
+    }
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.championship') }]}
+  />
+
+  <!-- FORMAT -->
+  <section class="surface-light topo" aria-labelledby="format-title">
+    <div class="container-x py-16 md:py-24">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="label text-oro-deep">01</p>
+          <h2 id="format-title" class="display display-md mt-4">{it ? 'Come funziona una gara' : 'How a race works'}</h2>
+          <p class="lede mt-6">
+            {it
+              ? 'Una gara enduro si svolge prevalentemente su sterrato ed esalta la tecnica di guida. Si risale nei trasferimenti, si scende a cronometro nelle prove speciali.'
+              : 'Enduro is raced mostly on dirt and rewards riding skill. Climb on the liaison stages; race down against the clock on the special stages.'}
+          </p>
+          <p class="mt-6 text-graphite">
+            {it
+              ? `Il circuito prevede da 3 a 6 tappe per stagione; nel ${site.season} sono ${events.length}. Ogni tappa assegna punti validi per la classifica finale individuale e a squadre.`
+              : `The series runs 3 to 6 rounds per season; ${site.season} has ${events.length}. Every round awards points towards the final individual and team standings.`}
+          </p>
+        </div>
+        <ol class="grid gap-px self-start bg-rule-light sm:grid-cols-2 lg:col-span-7">
+          {
+            format.map(([k, v], i) => (
+              <li class="bg-calce p-6">
+                <span class="data text-sm text-oro-deep">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="heading mt-2 text-2xl uppercase">{k}</h3>
+                <p class="mt-2 text-graphite">{v}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERRITORY -->
+  <section class="topo bg-ink" aria-labelledby="territory-title">
+    <div class="container-x py-16 md:py-24">
+      <p class="label text-oro">02</p>
+      <h2 id="territory-title" class="display display-md mt-4">{it ? 'Dalla costa all’Appennino' : 'From the coast to the Apennines'}</h2>
+      <p class="lede mt-6 max-w-3xl text-snow/85">
+        {it
+          ? 'Sentieri tecnici e rocciosi vista mare, il flow naturale dei boschi della Val di Vara, roccia e flow nella Valle dell’Ardesia e sopra Voltri, fino all’Alta Via dei Monti Liguri. In Liguria nulla è semplice, nemmeno il flow.'
+          : 'Rocky, technical trails with sea views, the natural flow of the Val di Vara woods, rock and flow in the Slate Valley and above Voltri, up to the Alta Via dei Monti Liguri ridge. In Liguria nothing is easy — not even flow.'}
+      </p>
+      <ul class="mt-12 grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-5">
+        {
+          events.map((e) => {
+            const d = dateParts(e.data.date, lang);
+            return (
+              <li class="bg-ink">
+                <a href={href('event', lang, { slug: e.id })} class="group flex h-full flex-col p-6 hover:bg-slate">
+                  <span class="label text-oro">RD{String(e.data.round).padStart(2, '0')} · {d.dd}.{d.mm}</span>
+                  <span class="display mt-3 text-4xl group-hover:text-oro">{e.data.name}</span>
+                  <span class="label mt-2 text-mist">{e.data.place}</span>
+                  <span class="mt-4 flex flex-wrap gap-1.5">
+                    {e.data.terrain.slice(0, 3).map((tg) => (
+                      <span class="border border-rule px-2 py-1 text-xs">{l(tg, lang)}</span>
+                    ))}
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        <PhotoSlot id="TER-1" lang={lang} class="aspect-[16/9]" brief={it ? 'Paesaggio: sentiero con vista mare sopra Sestri Levante' : 'Landscape: trail with sea view above Sestri Levante'} />
+        <PhotoSlot id="TER-2" lang={lang} class="aspect-[16/9]" brief={it ? 'Paesaggio: boschi della Val di Vara' : 'Landscape: Val di Vara woodland'} />
+        <PhotoSlot id="TER-3" lang={lang} class="aspect-[16/9]" brief={it ? 'Paesaggio: crinale / Alta Via dei Monti Liguri' : 'Landscape: ridge / Alta Via dei Monti Liguri'} />
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="surface-paper" aria-labelledby="cat-title">
+    <div class="container-x py-16 md:py-24">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="label text-oro-deep">03</p>
+          <h2 id="cat-title" class="display display-md mt-4">{it ? 'Categorie' : 'Categories'}</h2>
+        </div>
+        <p class="max-w-md text-sm text-graphite">
+          {it
+            ? 'Fonte: Regolamento 2026, art. 4. Possibili accorpamenti per categorie con meno di 5 partecipanti.'
+            : 'Source: 2026 Regulations, art. 4 (Italian FCI category names). Categories with fewer than 5 riders may be merged.'}
+        </p>
+      </div>
+      <div class="mt-12 grid gap-10 md:grid-cols-2">
+        {
+          categories.map((c) => (
+            <div>
+              <h3 class="heading border-b-2 border-ink pb-2 text-2xl uppercase">{c.group}</h3>
+              <table class="w-full text-left">
+                <caption class="sr-only">{c.group}</caption>
+                <thead class="sr-only">
+                  <tr>
+                    <th scope="col">{it ? 'Codice' : 'Code'}</th>
+                    <th scope="col">{it ? 'Categoria' : 'Category'}</th>
+                    <th scope="col">{it ? 'Età' : 'Age'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.rows.map(([code, name, age]) => (
+                    <tr class="border-b border-rule-light">
+                      <th scope="row" class="data w-28 py-3 pr-3 align-top font-medium text-oro-deep">{code}</th>
+                      <td class="py-3 pr-3">{name}</td>
+                      <td class="data py-3 text-right text-sm">{age}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- E-BIKE + SAFETY -->
+  <section class="bg-ink" aria-labelledby="ebike-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-2">
+      <div>
+        <p class="label text-oro">04</p>
+        <h2 id="ebike-title" class="display display-md mt-4">E-bike</h2>
+        <ul class="mt-6 space-y-3 text-snow/85">
+          {
+            (it
+              ? [
+                  'Solo e-bike di produzione a catalogo: telaio, motore, batteria e impianto elettrico originali.',
+                  'Potenza nominale max 0,25 kW, assistenza fino a 25 km/h; software originale (aggiornamenti solo dalla casa madre).',
+                  'Una sola batteria per tutta la gara, salvo casi autorizzati. Possibili controlli a sorpresa.',
+                  'Dichiarazione di conformità da consegnare in segreteria gara.',
+                ]
+              : [
+                  'Production, catalogue e-bikes only: original frame, motor, battery and electrics.',
+                  'Max rated power 0.25 kW, assistance up to 25 km/h; original software (manufacturer updates only).',
+                  'One battery for the whole race unless authorised. Spot checks may be carried out.',
+                  'Compliance declaration to be handed in at the race office.',
+                ]
+            ).map((x) => (
+              <li class="flex gap-3"><span class="mt-2.5 h-0.5 w-3 shrink-0 bg-oro" />{x}</li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <p class="label text-oro">05</p>
+        <h2 class="display display-md mt-4">{it ? 'Protezioni obbligatorie' : 'Mandatory kit'}</h2>
+        <ul class="mt-6 space-y-3 text-snow/85">
+          {
+            (it
+              ? [
+                  'Casco integrale o con mentoniera (anche asportabile) allacciato, con visiera, durante le PS.',
+                  'Ginocchiere e paraschiena omologato.',
+                  'Gomitiere obbligatorie per Esordienti M/F.',
+                  'Maglia sopra le protezioni, occhiali o maschera.',
+                ]
+              : [
+                  'Full-face helmet or helmet with chin guard (removable allowed), fastened, with visor, on special stages.',
+                  'Knee pads and a certified back protector.',
+                  'Elbow pads mandatory for Esordienti (U15).',
+                  'Jersey worn over protection; glasses or goggles.',
+                ]
+            ).map((x) => (
+              <li class="flex gap-3"><span class="mt-2.5 h-0.5 w-3 shrink-0 bg-oro" />{x}</li>
+            ))
+          }
+        </ul>
+        <a href={href('rules', lang)} class="btn btn-ghost mt-10">
+          {it ? 'Regolamento completo' : lang === 'en' ? 'Rules summary' : ''}
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

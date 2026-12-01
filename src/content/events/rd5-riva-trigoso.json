@@ -1,0 +1,75 @@
+{
+  "round": 5,
+  "season": 2026,
+  "name": "Riva Trigoso",
+  "place": "Sestri Levante (GE)",
+  "date": "2026-12-13",
+  "rescheduled": true,
+  "tagline": {
+    "it": "Gran finale. Vieni a vendere cara la pelle.",
+    "en": "The grand finale. Make them fight for every second."
+  },
+  "description": {
+    "it": "Nella baia dove la leggenda narra che il giovane Trigoso e la sua innamorata, la bionda Riva, perirono eroicamente il giorno delle nozze a causa di un'incursione saracena… allo stesso modo e nello stesso luogo i rider dovranno vendere cara la pelle per diventare gli eroi di Enduro Winter Trophy 2026!",
+    "en": "In the bay where legend says young Trigoso and his beloved, fair-haired Riva, died heroically on their wedding day during a Saracen raid… in the same place, riders will have to sell their skin dearly to become the heroes of Enduro Winter Trophy 2026!"
+  },
+  "terrain": [
+    { "it": "Gran finale", "en": "Season finale" },
+    { "it": "Baia di Riva", "en": "Riva bay" }
+  ],
+  "venue": {
+    "name": "Passeggiata a mare Riva Ponente",
+    "address": "16039 Loc. Riva Trigoso – Sestri Levante (GE)",
+    "mapsUrl": "https://maps.app.goo.gl/pFnycCyfnTdzUGjq9"
+  },
+  "organizer": "A.s.d. Stai Fuori",
+  "fciIds": { "enduro": "183430", "ebike": "183433" },
+  "registrationUrl": "https://www.endu.net/it/events/enduro-winter-trophy-rd-5-sestri-levante",
+  "fees": [
+    { "label": { "it": "Agonisti – Amatori (Enduro / E-enduro)", "en": "Licensed adults (Enduro / E-enduro)" }, "price": 55, "note": { "it": "Noleggio chip incluso", "en": "Timing chip hire included" } },
+    { "label": { "it": "Esordienti – Allievi (Enduro)", "en": "Esordienti – Allievi (youth, Enduro)" }, "price": 40, "note": { "it": "Noleggio chip incluso", "en": "Timing chip hire included" } },
+    { "label": { "it": "Non tesserati* (Enduro / E-enduro)", "en": "Unlicensed riders* (Enduro / E-enduro)" }, "price": 80, "note": { "it": "Noleggio chip incluso. *Solo maggiorenni con certificato medico agonistico; tessera giornaliera FCI da prenotare contattando l'organizzazione.", "en": "Timing chip hire included. *Adults only, with an Italian competitive-sport medical certificate; the FCI day licence must be booked with the organisers." } }
+  ],
+  "courseNotice": {
+    "it": "Le info complete sul percorso di gara verranno pubblicate venerdì 4 dicembre 2026.",
+    "en": "Full course information will be published on Friday 4 December 2026."
+  },
+  "schedule": [
+    {
+      "day": "2026-12-12",
+      "location": "Passeggiata a mare Riva Ponente – 16039 Loc. Riva Trigoso, Sestri Levante (GE)",
+      "items": [
+        { "time": "09:30–16:00", "text": { "it": "Allestimento area paddock", "en": "Paddock set-up" } },
+        { "time": "15:00–18:00", "text": { "it": "Apertura segreteria: controllo tessere/iscrizioni, consegna pettorali/chip e pacchi gara (presso sala riunioni)", "en": "Race office open: licence/entry check, number plates, chips and race packs (meeting room)" } },
+        { "time": "18:10", "text": { "it": "Riunione tecnica (presso palco partenze)**", "en": "Riders' briefing (start stage)**" } }
+      ]
+    },
+    {
+      "day": "2026-12-13",
+      "location": "Passeggiata a mare Riva Ponente – 16039 Loc. Riva Trigoso, Sestri Levante (GE)",
+      "items": [
+        { "time": "07:00–08:00", "text": { "it": "Apertura segreteria*: controllo tessere/iscrizioni, consegna pettorali/chip e pacchi gara (presso sala riunioni)", "en": "Race office open*: licence/entry check, number plates, chips and race packs (meeting room)" } },
+        { "time": "08:15", "text": { "it": "Riunione tecnica (presso palco partenze)**", "en": "Riders' briefing (start stage)**" } },
+        { "time": "08:25", "text": { "it": "Consegna tabellini di marcia*** (presso palco partenze)", "en": "Time cards handed out*** (start stage)" } },
+        { "time": "08:45", "text": { "it": "Partenza primo atleta", "en": "First rider starts" } },
+        { "time": "14:00", "text": { "it": "Arrivo ultimo atleta", "en": "Last rider expected" } },
+        { "time": "16:00", "text": { "it": "Premiazioni atleti", "en": "Prize-giving" } }
+      ]
+    }
+  ],
+  "scheduleNotes": [
+    { "it": "* Si raccomanda puntualità: eventuali atleti che arrivassero in ritardo al controllo tessere potranno non essere ammessi alla gara a discrezione della giuria. Non è possibile ritirare pettorali/chip per atleti di squadre diverse.", "en": "* Please be on time: riders arriving late at the licence check may be refused at the jury's discretion. Plates/chips cannot be collected for riders of other teams." },
+    { "it": "** Si raccomanda la partecipazione di almeno un atleta/responsabile per team, in quanto potrebbero essere illustrate variazioni dell'ultimo minuto.", "en": "** At least one rider or manager per team should attend: last-minute changes may be announced." },
+    { "it": "*** Gli atleti che non si presentassero al ritiro del tabellino di marcia potranno essere squalificati dalla gara anche dopo la partenza, a discrezione della giuria. Ovunque sia ubicata la partenza effettiva della gara ES/AL/GF, i ragazzi prima di recarsi alla partenza dovranno sempre ritirare il tabellino di marcia presso il palco partenze all'orario indicato, presentandosi in sella alla propria bici.", "en": "*** Riders who do not collect their time card may be disqualified, even after starting, at the jury's discretion. Wherever the youth (ES/AL/GF) start is located, young riders must first collect their time card at the start stage at the stated time, on their bike." },
+    { "it": "Orari provvisori che potranno variare a discrezione del Collegio di Giuria e dell'Organizzatore; eventuali aggiornamenti saranno pubblicati sul sito.", "en": "Provisional times, subject to change by the Jury and the Organiser; updates will be published on this website." }
+  ],
+  "poster": "../../assets/photos/rd5-poster.png",
+  "posterAlt": {
+    "it": "Locandina RD#5 Sestri Levante – Riva Trigoso gran finale, 13 dicembre: rider in controluce al tramonto sulla baia. Vieni a vendere cara la pelle.",
+    "en": "RD#5 Sestri Levante – Riva Trigoso grand finale poster, 13 December: rider silhouetted at sunset above the bay."
+  },
+  "toConfirm": [
+    "Saturday office hours 15:00–18:00 (programme) vs 16:00–18:00 (Regolamento art. 6).",
+    "Course info expected Fri 4 Dec 2026 – update `course` when published."
+  ]
+}

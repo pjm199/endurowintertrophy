@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import DocList from '../components/DocList.astro';
+import RoundPlate from '../components/RoundPlate.astro';
+import Icon from '../components/Icon.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { getEvents, eventStates } from '../lib/events';
+import { formatDate } from '../lib/dates';
+import { site, standings, pointsTable } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const events = await getEvents(site.season);
+const done = eventStates(events).filter((s) => s.state === 'completed');
+---
+
+<BaseLayout
+  title={it ? `Classifiche e risultati ${site.season}` : `${site.season} results & standings`}
+  description={
+    it
+      ? `Classifiche di campionato e risultati di tappa dell'Enduro Winter Trophy ${site.season}: assolute, femminili, e-bike, categorie e squadre (PDF ufficiali).`
+      : `Championship standings and race results for the ${site.season} Enduro Winter Trophy: overall, women, e-bike, categories and teams (official PDFs).`
+  }
+  lang={lang}
+  alternates={{ it: '/classifiche/', en: '/en/results/' }}
+  current="results"
+>
+  <PageHero
+    kicker={`${t('season')} ${site.season}`}
+    title={t('nav.results')}
+    lede={
+      it
+        ? 'Classifiche ufficiali in PDF, così come pubblicate dal cronometraggio EvoData. La classifica di campionato somma i punti di tutte le tappe disputate.'
+        : 'Official results as PDF, as published by timing provider EvoData. The championship standings add up points from every round.'
+    }
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.results') }]}
+  />
+
+  <section class="surface-paper" aria-labelledby="standings-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="label text-oro-deep">01</p>
+        <h2 id="standings-title" class="display display-md mt-4">
+          {it ? 'Classifica di campionato' : 'Championship standings'}
+        </h2>
+        <p class="mt-4 heading text-xl uppercase">{l(standings.updatedAfter, lang)}</p>
+        <p class="mt-6 text-graphite">
+          {it
+            ? 'A fine circuito vengono premiati i primi tre di categoria (solo categorie premiate in almeno 4 tappe), i primi cinque assoluti (femminile, maschile, e-bike femminile, e-bike maschile) e le migliori tre squadre.'
+            : 'At the end of the series, prizes go to the top three in each category (only categories awarded in at least 4 rounds), the top five overall (women, men, e-bike women, e-bike men) and the best three teams.'}
+        </p>
+      </div>
+      <div class="lg:col-span-7">
+        <DocList
+          docs={standings.docs.map((d) => ({
+            label: l(d.label, lang),
+            href: d.file,
+            note: 'note' in d ? l(d.note, lang) : undefined,
+          }))}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-ink" aria-labelledby="rounds-title">
+    <div class="container-x py-16 md:py-24">
+      <p class="label text-oro">02</p>
+      <h2 id="rounds-title" class="display display-md mt-4">{it ? 'Risultati di tappa' : 'Race results'}</h2>
+      <div class="mt-12 grid gap-px bg-rule md:grid-cols-2">
+        {
+          [...done].reverse().map(({ entry }) => (
+            <article class="bg-ink p-6 md:p-8" aria-labelledby={`r-${entry.id}`}>
+              <div class="flex items-center justify-between gap-4">
+                <RoundPlate round={entry.data.round} size="sm" tone="outline" />
+                <time class="label text-mist" datetime={entry.data.date}>
+                  {formatDate(entry.data.date, lang)}
+                </time>
+              </div>
+              <h3 id={`r-${entry.id}`} class="display mt-5 text-5xl">
+                <a href={href('event', lang, { slug: entry.id })} class="hover:text-oro">
+                  {entry.data.name}
+                </a>
+              </h3>
+              <DocList
+                tone="dark"
+                class="mt-6"
+                docs={entry.data.results.map((r) => ({ label: l(r.label, lang), href: r.file }))}
+              />
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-6 text-sm text-mist">{t('event.resultsSource')}</p>
+    </div>
+  </section>
+
+  <section class="surface-light" aria-labelledby="points-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="label text-oro-deep">03</p>
+        <h2 id="points-title" class="display display-md mt-4">{it ? 'Punteggi' : 'Points'}</h2>
+        <p class="mt-6 text-graphite">
+          {it
+            ? 'Punti assegnati in ogni tappa in base al piazzamento (Regolamento, art. 14). Il punteggio squadra di tappa è la somma dei punti dei primi 5 atleti del team (art. 15).'
+            : 'Points awarded at every round by finishing position (Regulations, art. 14). A team’s round score is the sum of its top 5 riders’ points (art. 15).'}
+        </p>
+        <a href={`${href('rules', lang)}${it ? '#art-14' : ''}`} class="heading mt-6 inline-flex items-center gap-2 uppercase">
+          <span class="link">{it ? 'Regolamento, art. 14–15' : 'Regulations, art. 14–15'}</span>
+          <Icon name="arrow" />
+        </a>
+      </div>
+      <div class="lg:col-span-7">
+        <ol class="grid grid-cols-3 gap-px bg-rule-light sm:grid-cols-4 md:grid-cols-6">
+          {
+            pointsTable.map((p, i) => (
+              <li class="bg-calce p-4">
+                <span class="label text-graphite">{i + 1}°</span>
+                <span class="display block text-4xl">{p}</span>
+              </li>
+            ))
+          }
+          <li class="col-span-full bg-calce p-4 text-sm text-graphite sm:col-span-1">
+            {it ? 'dal 12° all’80°: scarto di un punto' : '12th to 80th: one point less per place'}
+          </li>
+        </ol>
+        <p class="mt-4 text-sm text-graphite">
+          {it
+            ? 'In caso di parità: miglior piazzamento nella tappa finale, maggior numero di tappe disputate, maggior numero di podi.'
+            : 'Tie-break: best result at the final round, then most rounds raced, then most podiums.'}
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

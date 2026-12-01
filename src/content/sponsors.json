@@ -1,0 +1,10 @@
+[
+  { "id": "deaneasy", "name": "Deaneasy", "tier": "powered-by", "logo": "../assets/sponsors/deaneasy.png", "url": "https://deaneasy.it/", "order": 1 },
+  { "id": "vittoria", "name": "Vittoria", "tier": "sponsor", "logo": "../assets/sponsors/vittoria.png", "order": 10 },
+  { "id": "fsa", "name": "FSA", "tier": "sponsor", "logo": "../assets/sponsors/fsa.png", "order": 11 },
+  { "id": "switch-components", "name": "Switch Components", "tier": "sponsor", "logo": "../assets/sponsors/switch-components.png", "order": 12 },
+  { "id": "damiani-ottica", "name": "Damiani Ottica", "tier": "sponsor", "logo": "../assets/sponsors/damiani-ottica.png", "order": 13 },
+  { "id": "nautilus-immobiliare", "name": "Nautilus Immobiliare", "tier": "sponsor", "logo": "../assets/sponsors/nautilus-immobiliare.jpg", "order": 14, "plate": "none" },
+  { "id": "newcom", "name": "Newcom", "tier": "sponsor", "logo": "../assets/sponsors/newcom.png", "order": 15 },
+  { "id": "evodata", "name": "EvoData", "tier": "timing", "order": 50 }
+]

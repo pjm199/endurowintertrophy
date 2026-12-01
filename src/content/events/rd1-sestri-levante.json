@@ -1,0 +1,78 @@
+{
+  "round": 1,
+  "season": 2026,
+  "name": "Sestri Levante",
+  "place": "Sestri Levante (GE)",
+  "date": "2026-05-24",
+  "tagline": {
+    "it": "Si parte alla grande nel paradiso dell'enduro ligure.",
+    "en": "A big start in the paradise of Ligurian enduro."
+  },
+  "description": {
+    "it": "La città dei due mari sfodererà il meglio del suo repertorio tecnico: roccia, ripido, velocità… il tutto condito da visuali mozzafiato. Vietato sbagliare!",
+    "en": "The town of two seas unleashes the best of its technical repertoire: rock, steeps, speed… all served with breathtaking views. No room for mistakes!"
+  },
+  "terrain": [
+    { "it": "Roccia", "en": "Rock" },
+    { "it": "Ripido", "en": "Steep" },
+    { "it": "Velocità", "en": "Speed" },
+    { "it": "Vista mare", "en": "Sea views" }
+  ],
+  "venue": {
+    "name": "Parco Nelson Mandela",
+    "address": "16039 Sestri Levante (GE)",
+    "mapsUrl": "https://maps.app.goo.gl/wWGvW9pvtX8Jf2Xt8"
+  },
+  "organizer": "A.s.d. Stai Fuori",
+  "fciIds": { "enduro": "181552", "ebike": "181553" },
+  "course": {
+    "loops": [
+      { "label": { "it": "Giro gara adulti & e-bike", "en": "Adults & e-bike loop" }, "stages": ["PS1", "PS2", "PS4"], "km": 31.5, "up": 1240, "down": 1240 },
+      { "label": { "it": "Giro gara allievi", "en": "Allievi (U17) loop" }, "stages": ["PS3", "PS2", "PS4"], "km": 18.6, "up": 710, "down": 990 },
+      { "label": { "it": "Giro gara esordienti", "en": "Esordienti (U15) loop" }, "stages": ["PS3", "PS4"], "km": 12.7, "up": 420, "down": 710 }
+    ],
+    "stages": [
+      { "code": "PS1", "name": "Cani – S. Anna", "km": 2.95, "up": 10, "down": 390 },
+      { "code": "PS2", "name": "Cà Gianca – Gandolfo", "km": 1.2, "up": 0, "down": 200 },
+      { "code": "PS3", "name": "Loto", "km": 1.09, "up": 10, "down": 130 },
+      { "code": "PS4", "name": "Toboga – Mimose", "km": 3.1, "up": 0, "down": 440 }
+    ],
+    "notes": [
+      { "it": "Esordienti e allievi partono dal parcheggio della frazione di Villa Loto; controllo orario di fine gara al termine della PS4 con rientro libero al Parco Nelson Mandela.", "en": "Esordienti and Allievi start from the car park in Villa Loto; finish time control at the end of PS4, then free return to Parco Nelson Mandela." }
+    ]
+  },
+  "schedule": [
+    {
+      "day": "2026-05-23",
+      "location": "Parco Nelson Mandela – 16039 Sestri Levante (GE)",
+      "items": [
+        { "time": "09:30–16:00", "text": { "it": "Allestimento area paddock", "en": "Paddock set-up" } },
+        { "time": "15:00–18:30", "text": { "it": "Apertura segreteria: pacchi gara, controllo tessere, consegna pettorali", "en": "Race office open: race packs, licence check, number plates" } },
+        { "time": "17:30", "text": { "it": "Riunione tecnica", "en": "Riders' briefing" } }
+      ]
+    },
+    {
+      "day": "2026-05-24",
+      "location": "Parco Nelson Mandela – 16039 Sestri Levante (GE)",
+      "items": [
+        { "time": "07:00–07:30", "text": { "it": "Verifica licenze", "en": "Licence check" } },
+        { "time": "07:45", "text": { "it": "Riunione tecnica (dal palco)", "en": "Riders' briefing (from the stage)" } },
+        { "time": "08:30", "text": { "it": "Inizio partenze", "en": "First starts" } },
+        { "time": "11:50", "text": { "it": "Arrivo primo atleta", "en": "First rider expected" } },
+        { "time": "12:30", "text": { "it": "Inizio pasta party", "en": "Pasta party" } },
+        { "time": "14:00", "text": { "it": "Arrivo ultimo atleta", "en": "Last rider expected" } },
+        { "time": "16:00", "text": { "it": "Premiazioni", "en": "Prize-giving" } }
+      ]
+    }
+  ],
+  "results": [
+    { "label": { "it": "Assoluta maschile", "en": "Overall – men" }, "file": "/documenti/classifiche-2026/rd1-assoluta.pdf" },
+    { "label": { "it": "Assoluta femminile", "en": "Overall – women" }, "file": "/documenti/classifiche-2026/rd1-assoluta-femminile.pdf" },
+    { "label": { "it": "Assoluta e-bike", "en": "Overall – e-bike" }, "file": "/documenti/classifiche-2026/rd1-assoluta-ebike.pdf" },
+    { "label": { "it": "Assoluta e-bike femminile", "en": "Overall – e-bike women" }, "file": "/documenti/classifiche-2026/rd1-assoluta-ebike-femminile.pdf" },
+    { "label": { "it": "Categorie", "en": "Categories" }, "file": "/documenti/classifiche-2026/rd1-categorie.pdf" }
+  ],
+  "toConfirm": [
+    "Course & programme recovered from the archived RD1 page (Wayback, July 2026); the page no longer exists on the live site."
+  ]
+}

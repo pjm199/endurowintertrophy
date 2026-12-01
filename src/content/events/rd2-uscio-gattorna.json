@@ -1,0 +1,31 @@
+{
+  "round": 2,
+  "season": 2026,
+  "name": "Uscio – Gattorna",
+  "place": "Valle dell'Ardesia (GE)",
+  "date": "2026-09-27",
+  "tagline": {
+    "it": "Nel cuore della Valle dell'Ardesia.",
+    "en": "In the heart of the Slate Valley."
+  },
+  "description": {
+    "it": "Una delle location inedite del 2026 metterà a dura prova i rider. Un territorio che ha forgiato generazioni di cavatori di pietra e dove i monti hanno nomi come Spina, Caucaso, Cornua… non è nato per fare sconti!",
+    "en": "One of the brand-new 2026 venues will put riders to the test. A land that forged generations of slate quarrymen, where the mountains are called Spina, Caucaso, Cornua… it was not made to go easy on you!"
+  },
+  "terrain": [
+    { "it": "Location inedita", "en": "New venue" },
+    { "it": "Tecnico", "en": "Technical" },
+    { "it": "Roccia & flow", "en": "Rock & flow" }
+  ],
+  "results": [
+    { "label": { "it": "Assoluta", "en": "Overall" }, "file": "/documenti/classifiche-2026/rd2-assoluta.pdf" },
+    { "label": { "it": "Assoluta e-bike", "en": "Overall – e-bike" }, "file": "/documenti/classifiche-2026/rd2-assoluta-ebike.pdf" },
+    { "label": { "it": "Assoluta e-bike femminile", "en": "Overall – e-bike women" }, "file": "/documenti/classifiche-2026/rd2-assoluta-ebike-femminile.pdf" },
+    { "label": { "it": "Categorie", "en": "Categories" }, "file": "/documenti/classifiche-2026/rd2-categorie.pdf" }
+  ],
+  "toConfirm": [
+    "Venue, organiser, FCI IDs and programme for RD2 were never published on the site.",
+    "No women's overall PDF published for RD2 (RD1 has one).",
+    "'Rock & flow' terrain tag comes from the archived 2026 homepage copy ('mix di roccia e flow della Valle dell'Ardesia')."
+  ]
+}

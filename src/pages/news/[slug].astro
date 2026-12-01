@@ -1,0 +1,129 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Podium from '../../components/Podium.astro';
+import DocList from '../../components/DocList.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDate } from '../../lib/dates';
+import { l, href } from '../../lib/i18n';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news', (n) => n.data.lang === 'it');
+  return news.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const event = entry.data.event ? await getEntry('events', entry.data.event) : undefined;
+const iso = entry.data.date.toISOString().slice(0, 10);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: entry.data.title,
+  datePublished: iso,
+  inLanguage: 'it-IT',
+  description: entry.data.excerpt,
+  publisher: { '@id': `${site.url}/#organization` },
+  mainEntityOfPage: new URL(`/news/${entry.id}/`, site.url).href,
+};
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.excerpt}
+  lang="it"
+  alternates={{ it: `/news/${entry.id}/` }}
+  ogImage={entry.data.cover}
+  ogType="article"
+  jsonLd={[ld]}
+  current="media"
+>
+  <article>
+    <header class="topo border-b border-rule bg-ink">
+      <div class="container-x pb-12 pt-8">
+        <nav aria-label="Breadcrumb">
+          <ol class="label flex flex-wrap gap-2 text-mist">
+            <li><a href="/" class="hover:text-snow">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/media/" class="hover:text-snow">Media</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-snow">Report</li>
+          </ol>
+        </nav>
+        <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-7">
+            <p class="label text-oro">
+              <time datetime={iso}>{formatDate(iso, 'it')}</time>
+              {event && <> · RD{String(event.data.round).padStart(2, '0')} {event.data.name}</>}
+            </p>
+            <h1 class="display display-lg mt-5">{entry.data.title}</h1>
+            <p class="lede mt-6 text-snow/85">{entry.data.excerpt}</p>
+          </div>
+          {
+            entry.data.cover && (
+              <div class="lg:col-span-5">
+                <Picture
+                  src={entry.data.cover}
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 64rem) 40vw, 100vw"
+                  alt={entry.data.coverAlt ?? ''}
+                  loading="eager"
+                  class="chamfer aspect-[4/5] w-full object-cover [--cut:32px]"
+                />
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="surface-paper">
+      <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+        <div class="prose-ewt lg:col-span-7">
+          <Content />
+        </div>
+        {
+          event && (
+            <div class="self-start lg:col-span-4 lg:col-start-9">
+              <h2 class="heading text-2xl uppercase">Podi ufficiali</h2>
+              <p class="mt-1 text-sm text-graphite">Dalle classifiche ufficiali EvoData</p>
+              <div class="mt-6 space-y-8">
+                {event.data.podiums.map((p) => (
+                  <Podium podium={p} lang="it" />
+                ))}
+              </div>
+              <DocList class="mt-10" docs={event.data.results.slice(0, 3).map((r) => ({ label: l(r.label, 'it'), href: r.file }))} />
+              <a href={href('event', 'it', { slug: event.id })} class="btn btn-ghost mt-8">
+                Pagina della tappa
+                <Icon name="arrow" size={18} class="arrow" />
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      entry.data.gallery.length > 0 && (
+        <section class="bg-ink" aria-label="Foto">
+          <ul class="container-x grid gap-3 py-16 md:grid-cols-3">
+            {entry.data.gallery.map((g) => (
+              <li>
+                <Picture
+                  src={g.src}
+                  formats={['avif', 'webp']}
+                  widths={[400, 800]}
+                  sizes="(min-width: 48rem) 33vw, 100vw"
+                  alt={g.alt}
+                  class="aspect-[3/4] w-full object-cover"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

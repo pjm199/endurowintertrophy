@@ -1,0 +1,472 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import NextRaceCard from '../components/NextRaceCard.astro';
+import TapeBand from '../components/TapeBand.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SeasonProfile from '../components/SeasonProfile.astro';
+import Podium from '../components/Podium.astro';
+import DocList from '../components/DocList.astro';
+import SponsorWall from '../components/SponsorWall.astro';
+import RoundPlate from '../components/RoundPlate.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { getEvents, nextEvent, lastCompleted, registrationOpen, roundLabel } from '../lib/events';
+import { formatDate, entryDeadline, dateParts } from '../lib/dates';
+import { site, standings } from '../data/site';
+import type { Lang } from '../i18n/ui';
+
+import heroPhoto from '../assets/photos/rd4-varese-start-rider.jpg';
+import piazza from '../assets/photos/rd4-varese-piazza.jpg';
+import ramp from '../assets/photos/rd4-varese-start-ramp.jpg';
+import torre from '../assets/photos/rd4-varese-torre-pickup.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+
+const events = await getEvents(site.season);
+const next = nextEvent(events);
+const last = lastCompleted(events);
+const report = last?.data.report ? await getEntry(last.data.report) : undefined;
+const open = next ? registrationOpen(next) : false;
+const lastDate = last ? dateParts(last.data.date, lang) : undefined;
+
+const stats = [
+  { value: String(site.foundedYear), label: it ? 'Anno di fondazione' : 'Founded' },
+  { value: String(events.length), label: it ? `Tappe ${site.season}` : `Rounds in ${site.season}` },
+  { value: 'FCI', label: it ? 'Gare regionali' : 'Regional races' },
+  { value: 'MTB+E', label: it ? 'Muscolari ed e-bike' : 'Bikes & e-bikes' },
+  { value: '13–75+', label: it ? 'Anni, dai giovani ai master' : 'Years old, youth to masters' },
+];
+
+const steps = it
+  ? [
+      {
+        n: '01',
+        title: 'Tessera',
+        body: `Tesserati FCI, UCI o enti convenzionati (maggiorenni). Non tesserato? Tessera giornaliera FCI (+${site.fees.dayLicence} €) con certificato medico agonistico.`,
+      },
+      {
+        n: '02',
+        title: 'Iscrizione su ENDU',
+        body: `Solo on-line su ENDU, entro le 24:00 del giovedì prima della gara. ${site.fees.adult} € agonisti/amatori/e-bike, ${site.fees.youth} € esordienti e allievi, chip incluso.`,
+      },
+      {
+        n: '03',
+        title: 'Weekend di gara',
+        body: 'Verifica tessere e ritiro pettorali, riunione tecnica, tabellino di marcia. Poi trasferimenti e prove speciali cronometrate.',
+      },
+    ]
+  : [
+      {
+        n: '01',
+        title: 'Licence',
+        body: `FCI or UCI licence, or an Italian sports-body membership (18+). No licence? FCI day licence (+€${site.fees.dayLicence}) with an Italian competitive medical certificate.`,
+      },
+      {
+        n: '02',
+        title: 'Enter on ENDU',
+        body: `Online only, on ENDU, by midnight on the Thursday before the race. €${site.fees.adult} adults & e-bike, €${site.fees.youth} youth, timing chip included.`,
+      },
+      {
+        n: '03',
+        title: 'Race weekend',
+        body: 'Licence check and number pick-up, riders’ briefing, time card. Then liaison stages and timed special stages.',
+      },
+    ];
+
+const title = it
+  ? 'Enduro Winter Trophy · Campionato enduro MTB in Liguria'
+  : 'Enduro Winter Trophy · MTB enduro racing in Liguria, Italy';
+
+const eventsLd = events.map((e) => ({
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: `${site.name} ${site.season} – ${roundLabel(e.data.round)} ${e.data.name}`,
+  startDate: e.data.date,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: e.data.rescheduled ? 'https://schema.org/EventRescheduled' : 'https://schema.org/EventScheduled',
+  sport: 'Mountain bike enduro',
+  url: new URL(href('event', lang, { slug: e.id }), site.url).href,
+  location: {
+    '@type': 'Place',
+    name: e.data.venue?.name ?? e.data.name,
+    address: { '@type': 'PostalAddress', addressLocality: e.data.place, addressRegion: 'Liguria', addressCountry: 'IT' },
+  },
+  organizer: { '@id': `${site.url}/#organization` },
+}));
+---
+
+<BaseLayout
+  title={title}
+  description={t('meta.description')}
+  lang={lang}
+  alternates={{ it: '/', en: '/en/' }}
+  ogImage={heroPhoto}
+  jsonLd={[
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: `${site.url}/`, inLanguage: it ? 'it-IT' : 'en-GB' },
+    ...eventsLd,
+  ]}
+>
+  <!-- ============ HERO ============ -->
+  <section class="topo relative overflow-hidden bg-ink" aria-labelledby="hero-title">
+    <div class="container-x grid gap-10 pb-12 pt-8 lg:grid-cols-12 lg:gap-8 lg:pb-20 lg:pt-14">
+      <div class="relative z-10 flex flex-col lg:col-span-7">
+        <p class="label flex flex-wrap items-center gap-x-3 gap-y-1 text-mist">
+          <span class="text-oro">{t('season')} {site.season}</span>
+          <span aria-hidden="true">/</span>
+          <span>4 Season Edition</span>
+          <span aria-hidden="true">/</span>
+          <span>Liguria · FCI</span>
+        </p>
+        <h1 id="hero-title" class="display display-xl mt-6 lg:-mr-[28%] xl:-mr-[22%]">
+          <span class="block">Enduro</span>
+          <span class="block text-transparent [-webkit-text-stroke:2px_var(--color-snow)] lg:[-webkit-text-stroke-width:3px]">
+            Winter
+          </span>
+          <span class="block text-oro">Trophy</span>
+        </h1>
+        <p class="lede mt-8 max-w-xl text-snow/90">
+          {
+            it ? (
+              <>
+                Dal 2016 l'essenza dell'enduro race ligure, <strong class="font-semibold text-snow">senza compromessi</strong>.
+                Gare regionali FCI per MTB ed e-bike sui sentieri “duri &amp; puri” tra l'Appennino e il mare.
+              </>
+            ) : (
+              <>
+                Since 2016, the essence of Ligurian enduro racing, <strong class="font-semibold text-snow">no compromises</strong>.
+                FCI regional races for bikes and e-bikes on raw, technical trails between the Apennines and the sea.
+              </>
+            )
+          }
+        </p>
+        <div class="mt-8 hidden flex-wrap gap-3 sm:flex">
+          <a href={href('calendar', lang)} class="btn btn-ghost">
+            {t('nav.calendar')} {site.season}
+            <Icon name="arrow" size={18} class="arrow" />
+          </a>
+          <a href={href('championship', lang)} class="btn btn-ghost">
+            {it ? 'Come funziona' : 'How it works'}
+            <Icon name="arrow" size={18} class="arrow" />
+          </a>
+        </div>
+      </div>
+
+      <div class="relative order-last lg:order-none lg:col-span-5">
+        <div class="chamfer relative aspect-[5/4] sm:aspect-[4/5] overflow-hidden [--cut:40px] lg:aspect-auto lg:h-full lg:min-h-[40rem]">
+          <Picture
+            src={heroPhoto}
+            formats={['avif', 'webp']}
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 64rem) 40vw, 100vw"
+            alt={
+              it
+                ? 'Rider sorridente con casco integrale sul palco partenze della tappa di Varese Ligure, tabella numero 080'
+                : 'Smiling rider in a full-face helmet on the start ramp at Varese Ligure, number plate 080'
+            }
+            loading="eager"
+            fetchpriority="high"
+            class="h-full w-full object-cover object-[50%_30%]"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-ink/60 lg:via-transparent"></div>
+          <p class="label absolute bottom-4 right-4 text-snow/80">RD04 · Varese Ligure</p>
+        </div>
+      </div>
+
+      <div class="relative z-20 lg:col-span-7 lg:col-start-6 lg:-mt-56 xl:col-span-6 xl:col-start-7 xl:-mt-72">
+        <NextRaceCard next={next} lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  {
+    next && open && (
+      <TapeBand
+        href={next.data.registrationUrl}
+        until={entryDeadline(next.data.date).instant}
+        items={[
+          t('status.open'),
+          `${roundLabel(next.data.round)} ${next.data.name}`,
+          formatDate(next.data.date, lang),
+          it ? 'Gran finale' : 'Season finale',
+        ]}
+      />
+    )
+  }
+
+  <!-- ============ WHAT IS EWT ============ -->
+  <section class="surface-light topo" aria-labelledby="about-title">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="label text-oro-deep">01 — {it ? 'Il campionato' : 'The championship'}</p>
+          <h2 id="about-title" class="display display-lg mt-5">
+            {it ? 'Liguria enduro a 360°' : 'Ligurian enduro, all year round'}
+          </h2>
+        </div>
+        <div class="reveal lg:col-span-5 lg:pt-12">
+          <p class="lede">
+            {
+              it
+                ? 'Un mix di divertimento, competizione, location mozzafiato e sentieri “duri & puri”. Nel 2026 il circuito diventa “4 season”: supera i limiti del periodo invernale e corre da maggio a dicembre.'
+                : 'A mix of fun, competition, stunning venues and raw, technical trails. In 2026 the series went “4 season”, breaking out of winter to race from May to December.'
+            }
+          </p>
+          <p class="mt-5 text-graphite">
+            {
+              it
+                ? "Dalla costa alle pendici dell'Appennino: dai sentieri tecnici e rocciosi vista mare di Sestri al flow naturale dei boschi della Val di Vara, passando per il mix di roccia e flow della Valle dell'Ardesia e di Voltri."
+                : 'From the coast to the foothills of the Apennines: from the rocky, technical sea-view trails of Sestri Levante to the natural flow of the Val di Vara woods, via the rock-and-flow mix of the Slate Valley and Voltri.'
+            }
+          </p>
+          <a href={href('championship', lang)} class="heading mt-8 inline-flex items-center gap-2 text-lg uppercase">
+            <span class="link">{it ? 'Format, categorie e punteggi' : 'Format, categories & points'}</span>
+            <Icon name="arrow" />
+          </a>
+        </div>
+      </div>
+
+      <dl class="mt-16 grid grid-cols-2 border-t-2 border-ink sm:grid-cols-3 lg:grid-cols-5">
+        {
+          stats.map((s, i) => (
+            <div class:list={['flex flex-col border-b border-rule-light py-6 pr-4 lg:border-b-0', i > 0 && 'lg:border-l lg:pl-6']}>
+              <dt class="label order-2 mt-2 text-graphite">{s.label}</dt>
+              <dd class="display order-1 text-[clamp(2.6rem,4.5vw,4rem)] leading-none">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ SEASON ============ -->
+  <section class="topo bg-ink" aria-labelledby="season-title">
+    <div class="container-x py-20 md:py-28">
+      <SectionHead
+        index="02"
+        kicker={it ? 'Calendario' : 'Calendar'}
+        title={`${t('season')} ${site.season}`}
+        id="season-title"
+        size="lg"
+        action={{ label: t('cta.calendar'), href: href('calendar', lang) }}
+      />
+      <div class="mt-14">
+        <SeasonProfile events={events} lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LATEST RESULTS ============ -->
+  {
+    last && (
+      <section class="surface-paper" aria-labelledby="results-title">
+        <div class="container-x py-20 md:py-28">
+          <SectionHead
+            tone="light"
+            index="03"
+            kicker={it ? 'Ultimi risultati' : 'Latest results'}
+            title={`${last.data.name}`}
+            id="results-title"
+            size="lg"
+            action={{ label: t('cta.results'), href: href('results', lang) }}
+          />
+          <p class="label mt-4 flex items-center gap-3 text-graphite">
+            <RoundPlate round={last.data.round} size="sm" tone="dark" />
+            <time datetime={last.data.date}>{formatDate(last.data.date, lang)}</time>
+          </p>
+
+          <div class="mt-14 grid gap-12 lg:grid-cols-12">
+            <div class="grid gap-10 md:grid-cols-3 lg:col-span-8">
+              {last.data.podiums.length > 0 ? (
+                last.data.podiums.map((p) => <Podium podium={p} lang={lang} />)
+              ) : (
+                <p class="text-graphite md:col-span-3">{t('event.resultsSource')}</p>
+              )}
+            </div>
+            <div class="lg:col-span-4">
+              <h3 class="heading text-2xl uppercase">
+                {it ? 'Classifica di campionato' : 'Championship standings'}
+              </h3>
+              <p class="mt-1 text-sm text-graphite">{l(standings.updatedAfter, lang)}</p>
+              <DocList
+                class="mt-5"
+                docs={standings.docs.slice(0, 4).map((d) => ({
+                  label: l(d.label, lang),
+                  href: d.file,
+                  note: 'note' in d ? l(d.note, lang) : undefined,
+                }))}
+              />
+              <p class="mt-4 text-xs text-graphite">{t('event.resultsSource')}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ============ STORY / MEDIA ============ -->
+  <section class="overflow-hidden bg-ink" aria-labelledby="story-title">
+    <div class="container-x py-20 md:py-28">
+      <div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
+        <figure class="reveal lg:col-span-7 lg:row-span-2">
+          <Picture
+            src={piazza}
+            formats={['avif', 'webp']}
+            widths={[640, 960, 1400]}
+            sizes="(min-width: 64rem) 55vw, 100vw"
+            alt={
+              it
+                ? 'Paddock nella piazza di Varese Ligure: rider, bici e bandiere degli sponsor sotto il castello'
+                : 'Paddock in the square of Varese Ligure: riders, bikes and sponsor flags beneath the castle'
+            }
+            class="aspect-[3/2] h-auto w-full object-cover"
+          />
+          <figcaption class="label mt-3 text-mist">RD04 · Varese Ligure · Paddock</figcaption>
+        </figure>
+
+        <div class="lg:col-span-5 lg:pl-6">
+          <p class="label text-oro">04 — {it ? 'Dalla tappa' : 'From the race'}</p>
+          <h2 id="story-title" class="display display-md mt-5">
+            {it ? 'Varese Ligure ha le carte in regola' : 'Varese Ligure has what it takes'}
+          </h2>
+          <p class="mt-6 text-snow/80">
+            {
+              report
+                ? report.data.excerpt
+                : ''
+            }
+          </p>
+          {
+            report && (
+              <a href={href('news', 'it', { slug: report.id })} class="btn btn-ghost mt-8" hreflang="it">
+                {t('event.report')}
+                <Icon name="arrow" size={18} class="arrow" />
+              </a>
+            )
+          }
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 lg:col-span-5 lg:pl-6">
+          <Picture
+            src={ramp}
+            formats={['avif', 'webp']}
+            widths={[320, 480, 720]}
+            sizes="(min-width: 64rem) 18vw, 50vw"
+            alt={it ? 'Due rider e-bike al palco partenze' : 'Two e-bike riders at the start ramp'}
+            class="reveal aspect-[3/4] h-auto w-full object-cover"
+          />
+          <Picture
+            src={torre}
+            formats={['avif', 'webp']}
+            widths={[320, 480, 720]}
+            sizes="(min-width: 64rem) 18vw, 50vw"
+            alt={
+              it
+                ? 'Pick-up carico di mountain bike davanti alla torre del castello'
+                : 'Pick-up loaded with mountain bikes by the castle tower'
+            }
+            class="reveal aspect-[3/4] h-auto w-full object-cover lg:translate-y-12"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW TO RACE ============ -->
+  <section class="surface-light topo" aria-labelledby="howto-title">
+    <div class="container-x py-20 md:py-28">
+      <SectionHead
+        tone="light"
+        index="05"
+        kicker={it ? 'Come partecipare' : 'How to race'}
+        title={it ? 'Dalla tessera al via' : 'From licence to start line'}
+        id="howto-title"
+        size="lg"
+        action={{ label: it ? 'Guida iscrizioni' : 'Entry guide', href: href('entries', lang) }}
+      />
+      <ol class="mt-14 grid gap-px bg-rule-light md:grid-cols-3">
+        {
+          steps.map((s) => (
+            <li class="reveal bg-calce py-8 md:px-8 md:first:pl-0">
+              <span class="display text-7xl text-oro-deep">{s.n}</span>
+              <h3 class="heading mt-4 text-3xl uppercase">{s.title}</h3>
+              <p class="mt-3 text-graphite">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-12 flex flex-wrap gap-3">
+        {
+          next && open && (
+            <a href={next.data.registrationUrl} class="btn btn-primary" rel="noopener" data-until={entryDeadline(next.data.date).instant}>
+              {t('cta.register')} · {roundLabel(next.data.round)}
+              <Icon name="external" size={18} />
+            </a>
+          )
+        }
+        <a href={href('rules', lang)} class="btn btn-ghost">
+          {t('nav.rules')}
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+        <a href={href('faq', lang)} class="btn btn-ghost">
+          FAQ
+          <Icon name="arrow" size={18} class="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPONSORS ============ -->
+  <section class="surface-paper" aria-labelledby="sponsor-title">
+    <div class="container-x py-20 md:py-24">
+      <SectionHead
+        tone="light"
+        index="06"
+        kicker="Partner"
+        title={it ? 'Chi corre con noi' : 'Our partners'}
+        id="sponsor-title"
+        size="md"
+        action={{ label: it ? 'Diventa partner' : 'Become a partner', href: href('sponsors', lang) }}
+      />
+      <div class="mt-12">
+        <SponsorWall lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOCIAL ============ -->
+  <section class="bg-ink" aria-labelledby="social-title">
+    <div class="container-x grid gap-8 py-16 md:grid-cols-12 md:items-end md:py-20">
+      <h2 id="social-title" class="display display-md md:col-span-6">
+        {it ? 'Segui la stagione' : 'Follow the season'}
+      </h2>
+      <ul class="grid gap-px bg-rule md:col-span-6 sm:grid-cols-3">
+        {
+          (
+            [
+              ['instagram', 'Instagram', site.social.instagram, '@endurowintertrophy'],
+              ['facebook', 'Facebook', site.social.facebook, 'Enduro Winter Trophy'],
+              ['youtube', 'YouTube', site.social.youtube, 'EWT'],
+            ] as const
+          ).map(([icon, name, url, handle]) => (
+            <li class="bg-ink">
+              <a href={url} rel="noopener" class="group flex h-full flex-col gap-6 p-5 hover:bg-slate">
+                <Icon name={icon} size={28} class="text-oro" />
+                <span>
+                  <span class="heading block text-2xl uppercase group-hover:text-oro">{name}</span>
+                  <span class="block truncate text-sm text-mist">{handle}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

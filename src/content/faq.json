@@ -1,0 +1,50 @@
+[
+  {
+    "id": "iscrizione-sul-campo",
+    "group": { "it": "Iscrizioni", "en": "Entries" },
+    "question": { "it": "Posso iscrivermi il sabato o la domenica sul campo gara?", "en": "Can I enter on the Saturday or Sunday at the venue?" },
+    "answer": { "it": "<strong>No.</strong> Le iscrizioni si possono fare solo on-line su <a href=\"https://www.endu.net/\">ENDU</a> ed entro il giovedì prima della gara. Non sono previsti iscrizione o pagamento in contanti sul campo gara.", "en": "<strong>No.</strong> Entries are online only, on <a href=\"https://www.endu.net/\">ENDU</a>, and close on the Thursday before the race. There is no on-site entry or cash payment." }
+  },
+  {
+    "id": "non-tesserato",
+    "group": { "it": "Iscrizioni", "en": "Entries" },
+    "question": { "it": "Non sono tesserato con nessuna squadra. Posso partecipare?", "en": "I'm not a member of any club. Can I take part?" },
+    "answer": { "it": "<strong>Sì</strong>, sempre e solo on-line con la modalità <strong>tessera giornaliera</strong>. È comunque indispensabile avere un certificato medico sportivo agonistico specifico per l'attività ciclismo ed essere maggiorenni (non possibile per minorenni). Le tessere giornaliere sono in numero limitato: prenotale almeno dieci giorni prima contattando l'organizzazione.", "en": "<strong>Yes</strong>, online only, with an FCI <strong>day licence</strong>. You must be 18 or over and hold an Italian competitive-sport medical certificate for cycling. Day licences are limited: book at least ten days in advance by contacting the organisers." }
+  },
+  {
+    "id": "enti-convenzionati",
+    "group": { "it": "Iscrizioni", "en": "Entries" },
+    "question": { "it": "Non ho una tessera FCI ma sono tesserato UISP (o altro ente). Posso partecipare?", "en": "I don't have an FCI licence but I'm a member of UISP (or another body). Can I take part?" },
+    "answer": { "it": "<strong>Sì</strong>: possono partecipare tutti gli atleti <strong>maggiorenni</strong> tesserati con uno degli enti di promozione sportiva convenzionati con FCI, ad esempio: ACSI (Associazione Centri Sportivi Italiani), AICS (Associazione Italiana Cultura Sport), ASC (Attività Sportive Confederate), ASI (Alleanza Sportiva Italiana), C.S.A.In. Ciclismo (Centri Sportivi Aziendali e Industriali), CSEN (Centro Sportivo Educativo Nazionale), CSI (Centro Sportivo Italiano), ENDAS (Ente Nazionale Democratico di Azione Sociale), Centro Nazionale Sportivo Libertas, MSP Italia, OPES Italia (Organizzazione Per l'Educazione allo Sport), UISP (Unione Italiana Sport Per tutti), US Acli (Unione Sportiva Acli).", "en": "<strong>Yes</strong>: riders aged <strong>18 or over</strong> who are members of one of the Italian sports-promotion bodies with an FCI agreement may enter, e.g. ACSI, AICS, ASC, ASI, C.S.A.In. Ciclismo, CSEN, CSI, ENDAS, Libertas, MSP Italia, OPES Italia, UISP, US Acli." }
+  },
+  {
+    "id": "action-cam",
+    "group": { "it": "Equipaggiamento", "en": "Equipment" },
+    "question": { "it": "Posso usare una action cam durante la gara?", "en": "Can I use an action camera during the race?" },
+    "answer": { "it": "Le action cam, come da regolamento, <strong>non sono vietate</strong> se installate in modo da non compromettere la sicurezza dell'atleta e solo sulla bicicletta o sotto la visiera removibile. L'atleta che utilizzerà tale apparecchiatura dovrà comunque essere autorizzato compilando un documento di assunzione di responsabilità: scarica il <a href=\"https://drive.google.com/file/d/1dttpzVHK1oJG-MQ0qfLLaatUcIeh3QcL/view?usp=sharing\">modulo action cam</a>, stampalo e portalo compilato in segreteria gara.", "en": "Action cameras are <strong>allowed</strong> if mounted safely, only on the bike or under a removable visor. You must sign a liability waiver: download the <a href=\"https://drive.google.com/file/d/1dttpzVHK1oJG-MQ0qfLLaatUcIeh3QcL/view?usp=sharing\">action cam form</a> (Italian), print it and hand it in at the race office." }
+  },
+  {
+    "id": "protezioni",
+    "group": { "it": "Equipaggiamento", "en": "Equipment" },
+    "question": { "it": "Quali protezioni sono obbligatorie?", "en": "What protective gear is mandatory?" },
+    "answer": { "it": "Durante le prove speciali: casco integrale o con mentoniera (anche asportabile) allacciato e con visiera, ginocchiere, paraschiena omologato, maglia indossata sopra le protezioni, occhiali o maschera. Gomitiere obbligatorie per Esordienti M/F. Dettagli nel <a href=\"/regolamento/#art-8-3\">Regolamento, art. 8.3</a>.", "en": "On special stages: a full-face helmet or one with a chin guard (removable allowed), fastened and with a visor; knee pads; certified back protector; jersey worn over protection; glasses or goggles. Elbow pads are mandatory for Esordienti (U15). See the <a href=\"/regolamento/#art-8-3\">Regulations, art. 8.3</a> (Italian)." }
+  },
+  {
+    "id": "risalite",
+    "group": { "it": "Percorso e prove", "en": "Course & stages" },
+    "question": { "it": "Le risalite meccanizzate sono vietate?", "en": "Are uplifts (shuttles) forbidden?" },
+    "answer": { "it": "<strong>No</strong>, in linea generale, salvo indicazioni specifiche per la singola gara in funzione della logistica del luogo e della tipologia di sentieri. Nelle info di ogni tappa sono riportate le indicazioni specifiche per l'evento.", "en": "<strong>No</strong>, generally not, unless stated otherwise for a specific race depending on local logistics and trails. Each race page gives the specific rules." }
+  },
+  {
+    "id": "gazebo",
+    "group": { "it": "Paddock e squadre", "en": "Paddock & teams" },
+    "question": { "it": "Come prenoto lo spazio gazebo per la squadra?", "en": "How do I book a gazebo space for my team?" },
+    "answer": { "it": "Lo spazio gazebo va richiesto entro la data di chiusura iscrizioni compilando il <a href=\"https://forms.cloud.microsoft/e/6HPpmEVNzS\">form online</a>. La compilazione della domanda non costituisce prenotazione: la conferma sarà inviata all'indirizzo e-mail fornito. Regole complete dell'area paddock nella pagina <a href=\"/info/#gazebo\">Info gara</a>.", "en": "Request a gazebo space before entries close using the <a href=\"https://forms.cloud.microsoft/e/6HPpmEVNzS\">online form</a>. Submitting the form is not a booking: confirmation is sent by e-mail. Full paddock rules on the <a href=\"/info/#gazebo\">race info</a> page (Italian)." }
+  },
+  {
+    "id": "quota",
+    "group": { "it": "Iscrizioni", "en": "Entries" },
+    "question": { "it": "Cosa comprende la quota d'iscrizione?", "en": "What does the entry fee include?" },
+    "answer": { "it": "Kit iscrizione (tabella numerazione, punzonature, fascette, timetable), pacco gara con gadget, pasta party, servizio lavaggio bici, cronometraggio e noleggio chip EvoData. Può essere previsto un “sorteggione” di premi tecnici fra tutti i finisher. La quota non è rimborsabile (Regolamento, art. 6).", "en": "Entry kit (number plate, stickers, zip ties, timetable), race pack with goodies, pasta party, bike wash, timing and EvoData chip hire. A prize draw among all finishers may be held. Fees are non-refundable (Regulations, art. 6)." }
+  }
+]

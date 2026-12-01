@@ -1,0 +1,36 @@
+---
+/**
+ * Clearly identifiable placeholder for photography that must be supplied.
+ * Every slot has an ID that maps to docs/04-content-requests.md (photo brief).
+ * Rendered as decorative (aria-hidden) – it must never pretend to be content.
+ */
+import { useTranslations } from '../lib/i18n';
+import type { Lang } from '../i18n/ui';
+interface Props {
+  id: string;
+  brief: string;
+  lang: Lang;
+  class?: string;
+  tone?: 'dark' | 'light';
+}
+const { id, brief, lang, class: cls, tone = 'dark' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div
+  aria-hidden="true"
+  data-photo-slot={id}
+  class:list={[
+    'topo relative flex items-end overflow-hidden p-5',
+    tone === 'dark' ? 'bg-slate text-mist' : 'surface-light bg-calce-2 text-graphite',
+    cls,
+  ]}
+>
+  <svg class="absolute inset-0 h-full w-full opacity-30" preserveAspectRatio="none" viewBox="0 0 100 100">
+    <path d="M0 100 L28 52 L42 70 L63 30 L100 88 L100 100 Z" fill="currentColor" opacity=".18"></path>
+  </svg>
+  <div class="relative">
+    <p class="label text-oro-deep [.bg-slate_&]:text-oro">{t('photoNeeded')} · {id}</p>
+    <p class="mt-1 max-w-xs text-sm leading-snug">{brief}</p>
+  </div>
+</div>

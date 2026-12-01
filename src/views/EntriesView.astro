@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import RoundPlate from '../components/RoundPlate.astro';
+import { href, l, useTranslations } from '../lib/i18n';
+import { getEvents, nextEvent, registrationOpen } from '../lib/events';
+import { formatDate, entryDeadline } from '../lib/dates';
+import { site } from '../data/site';
+import { eur } from '../lib/format';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const it = lang === 'it';
+const events = await getEvents(site.season);
+const next = nextEvent(events);
+const open = next ? registrationOpen(next) : false;
+const dl = next ? entryDeadline(next.data.date) : undefined;
+
+const who = it
+  ? [
+      ['Tesserati FCI', 'Iscrizione su ENDU + iscrizione al fattore K FCI (ID gara indicato nella pagina di ogni tappa).'],
+      ['Tesserati UCI', 'Ammessi al circuito (Regolamento, art. 3).'],
+      ['Enti di promozione convenzionati', 'Atleti maggiorenni tesserati con un ente convenzionato FCI (UISP, CSI, ACSI, AICS…): è sufficiente il pagamento della quota su ENDU.'],
+      ['Non tesserati', `Solo maggiorenni, con certificato medico agonistico per il ciclismo rilasciato in Italia. Tessera giornaliera FCI: ${eur(site.fees.dayLicence, 'it')} in aggiunta alla quota, in numero limitato — prenotala almeno 10 giorni prima contattando l'organizzazione.`],
+    ]
+  : [
+      ['FCI licence holders', 'Enter on ENDU and register on the FCI “fattore K” system (race ID on each race page).'],
+      ['UCI licence holders', 'Eligible for the series (Regulations, art. 3).'],
+      ['Italian sports-body members', 'Riders aged 18+ with a membership of an FCI-affiliated body (UISP, CSI, ACSI, AICS…): just pay the entry on ENDU.'],
+      ['No licence', `Adults only, with an Italian competitive-sport medical certificate for cycling. FCI day licence: €${site.fees.dayLicence} on top of the entry fee, limited numbers — book at least 10 days ahead with the organisers.`],
+    ];
+
+const fees = [
+  { label: it ? 'Agonisti – Amatori – E-bike' : 'Licensed adults & e-bike', price: site.fees.adult },
+  { label: it ? 'Esordienti – Allievi' : 'Youth (Esordienti, Allievi)', price: site.fees.youth },
+  { label: it ? 'Non tesserati*' : 'Unlicensed riders*', price: site.fees.unlicensed },
+];
+const includes = it
+  ? ['Kit iscrizione: tabella, punzonature, fascette, timetable', 'Pacco gara con gadget', 'Pasta party', 'Lavaggio bici', 'Cronometraggio e noleggio chip EvoData', 'Eventuale “sorteggione” di premi tecnici fra i finisher']
+  : ['Entry kit: number plate, stickers, zip ties, timetable', 'Race pack with goodies', 'Pasta party', 'Bike wash', 'EvoData timing & chip hire', 'Possible prize draw among finishers'];
+---
+
+<BaseLayout
+  title={it ? 'Iscrizioni – come partecipare' : 'Entering – how to race EWT'}
+  description={
+    it
+      ? `Come iscriversi all'Enduro Winter Trophy: iscrizioni solo on-line su ENDU entro il giovedì prima della gara. Quote ${site.fees.adult} € / ${site.fees.youth} €, tessera giornaliera per non tesserati.`
+      : `How to enter the Enduro Winter Trophy in Liguria, Italy: online entries on ENDU by the Thursday before the race. Fees €${site.fees.adult} / €${site.fees.youth}; FCI day licence for unlicensed riders.`
+  }
+  lang={lang}
+  alternates={{ it: '/iscrizioni/', en: '/en/entering/' }}
+  current="entries"
+>
+  <PageHero
+    kicker={it ? 'Come partecipare' : 'How to race'}
+    title={t('nav.entries')}
+    lede={
+      it
+        ? 'Iscrizioni esclusivamente on-line su ENDU, entro le ore 24:00 del giovedì precedente la gara. Niente iscrizioni né pagamenti sul campo gara.'
+        : 'Entries are online only, on ENDU, by midnight on the Thursday before the race. No entries or payments at the venue.'
+    }
+    crumbs={[{ label: 'Home', href: href('home', lang) }, { label: t('nav.entries') }]}
+  >
+    {
+      next && open && dl && (
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-rule pt-8" data-until={dl.instant}>
+          <RoundPlate round={next.data.round} size="sm" />
+          <p>
+            <span class="heading block text-2xl uppercase">{next.data.name}</span>
+            <span class="label text-mist">
+              {formatDate(next.data.date, lang)} · {t('deadline')} {formatDate(dl.thursday, lang, { year: undefined })} 24:00
+            </span>
+          </p>
+          <a href={next.data.registrationUrl} class="btn btn-primary" rel="noopener">
+            {t('cta.register')}
+            <Icon name="external" size={18} />
+          </a>
+        </div>
+      )
+    }
+  </PageHero>
+
+  {
+    lang === 'en' && (
+      <section class="surface-paper">
+        <div class="container-x py-12">
+          <div class="grid gap-6 border-l-4 border-oro pl-6 md:grid-cols-12">
+            <h2 class="heading text-3xl uppercase md:col-span-4">Racing from abroad?</h2>
+            <div class="space-y-3 text-graphite md:col-span-8">
+              <p>
+                EWT races are Italian FCI regional events. The regulations admit <strong class="text-ink">UCI licence holders</strong>.
+                Without a licence accepted by FCI, the only option is the FCI day licence, which requires a competitive-sport medical
+                certificate issued by an Italian sports-medicine centre recognised by CONI.
+              </p>
+              <p>
+                Whether a specific foreign licence is accepted is decided by the organisers and the FCI: please e-mail{' '}
+                <a class="link text-ink" href={`mailto:${site.email}`}>{site.email}</a> before entering. The official rules are in Italian
+                and they prevail over this page.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="surface-light" aria-labelledby="steps-title">
+    <div class="container-x py-16 md:py-24">
+      <h2 id="steps-title" class="display display-md">{it ? 'Chi può partecipare' : 'Who can enter'}</h2>
+      <dl class="mt-10 grid gap-px bg-rule-light md:grid-cols-2">
+        {
+          who.map(([k, v], i) => (
+            <div class="bg-calce py-6 md:p-8">
+              <dt class="flex items-baseline gap-4">
+                <span class="display text-4xl text-oro-deep">{String(i + 1).padStart(2, '0')}</span>
+                <span class="heading text-2xl uppercase">{k}</span>
+              </dt>
+              <dd class="mt-3 text-graphite">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="topo bg-ink" aria-labelledby="fees-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 id="fees-title" class="display display-md">{t('event.fees')}</h2>
+        <p class="mt-4 text-mist">{it ? 'Per singola tappa, noleggio chip incluso. Quota non rimborsabile.' : 'Per race, timing chip hire included. Non-refundable.'}</p>
+        <h3 class="label mt-10 text-oro">{it ? 'La quota comprende' : 'Fee includes'}</h3>
+        <ul class="mt-4 space-y-2">
+          {includes.map((x) => <li class="flex gap-3"><span class="mt-2.5 h-0.5 w-3 shrink-0 bg-oro" />{x}</li>)}
+        </ul>
+      </div>
+      <ul class="self-start border-t border-snow/60 lg:col-span-6 lg:col-start-7">
+        {
+          fees.map((f) => (
+            <li class="flex items-baseline justify-between gap-6 border-b border-rule py-6">
+              <span class="heading text-xl uppercase">{f.label}</span>
+              <span class="display text-6xl text-oro">{eur(f.price, lang)}</span>
+            </li>
+          ))
+        }
+        <li class="pt-4 text-sm text-mist">
+          {it
+            ? '* Soltanto atleti maggiorenni in possesso di certificato medico agonistico. Necessaria prenotazione della tessera giornaliera contattando l’organizzazione.'
+            : '* Adults only, holding a competitive-sport medical certificate. The day licence must be booked by contacting the organisers.'}
+        </li>
+        <li class="pt-3 text-sm text-mist">
+          {it
+            ? `Le iscrizioni sono valide solo a pagamento avvenuto e, per i tesserati FCI, con iscrizione al fattore K. In caso di iscrizioni chiuse ENDU ha priorità sul fattore K.`
+            : `Entries are valid only once paid and, for FCI riders, registered on the fattore K system. If entries are full, ENDU takes priority over fattore K.`}
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="surface-paper" aria-labelledby="weekend-title">
+    <div class="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 id="weekend-title" class="display display-md">{it ? 'Il weekend di gara' : 'Race weekend'}</h2>
+      </div>
+      <ol class="space-y-6 lg:col-span-7">
+        {
+          (it
+            ? [
+                ['Verifica tessere', 'Sabato pomeriggio e domenica mattina in segreteria: un incaricato per squadra ritira pettorali, punzonature e chip per tutti i propri atleti. Orari esatti nel programma di ogni tappa.'],
+                ['Riunione tecnica', 'Il giorno prima o la mattina della gara: comunicazioni e variazioni dell’ultimo minuto. Presenza consigliata.'],
+                ['Gara', 'Trasferimenti in autonomia e prove speciali cronometrate, con controlli orari. Chip sul lato destro della forcella, tabella sul manubrio.'],
+                ['Dopo il traguardo', 'Restituzione del chip al controllo orario di fine gara, pasta party, lavaggio bici e premiazioni.'],
+              ]
+            : [
+                ['Licence check', 'Saturday afternoon and Sunday morning at the race office: one person per team collects plates, frame stickers and chips for all its riders. Exact times on each race page.'],
+                ['Riders’ briefing', 'The day before or the morning of the race: last-minute info and changes. Attendance recommended.'],
+                ['Racing', 'Self-supported liaison stages and timed special stages, with time controls. Chip on the right fork leg, plate on the bars.'],
+                ['After the finish', 'Return your chip at the final time control, then pasta party, bike wash and prize-giving.'],
+              ]
+          ).map(([k, v], i) => (
+            <li class="grid grid-cols-[3rem_1fr] gap-4 border-t border-rule-light pt-6">
+              <span class="data text-graphite">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="heading text-2xl uppercase">{k}</h3>
+                <p class="mt-2 text-graphite">{v}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-ink">
+    <div class="container-x flex flex-wrap gap-3 py-12">
+      <a href={href('rules', lang)} class="btn btn-ghost">{t('nav.rules')}<Icon name="arrow" size={18} class="arrow" /></a>
+      <a href={href('faq', lang)} class="btn btn-ghost">FAQ<Icon name="arrow" size={18} class="arrow" /></a>
+      {it && <a href={href('info', lang)} class="btn btn-ghost">{t('nav.info')}<Icon name="arrow" size={18} class="arrow" /></a>}
+      <a href={href('contact', lang)} class="btn btn-ghost">{t('nav.contact')}<Icon name="arrow" size={18} class="arrow" /></a>
+    </div>
+  </section>
+</BaseLayout>

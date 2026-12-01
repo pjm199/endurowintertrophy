@@ -1,0 +1,29 @@
+---
+/** Race number plate: the round number styled like a handlebar plate. */
+interface Props {
+  round: number;
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'gold' | 'dark' | 'light' | 'outline';
+  class?: string;
+}
+const { round, size = 'md', tone = 'gold', class: cls } = Astro.props;
+const sizes = {
+  sm: 'text-2xl px-2.5 pt-1.5 pb-1 [--cut:8px]',
+  md: 'text-4xl px-3 pt-2 pb-1.5 [--cut:12px]',
+  lg: 'text-[clamp(4rem,9vw,7rem)] px-5 pt-4 pb-2 [--cut:22px]',
+};
+const tones = {
+  gold: 'bg-oro text-ink',
+  dark: 'bg-ink text-oro',
+  light: 'bg-calce text-ink',
+  outline: 'bg-transparent text-current ring-[1.5px] ring-inset ring-current',
+};
+---
+
+<span
+  class:list={['chamfer display inline-flex items-baseline gap-[0.08em] leading-none', sizes[size], tones[tone], cls]}
+>
+  <span class="sr-only">Round {round}</span>
+  <span class="text-[0.42em] tracking-wide opacity-80" aria-hidden="true">RD</span>
+  <span aria-hidden="true">{String(round).padStart(2, '0')}</span>
+</span>

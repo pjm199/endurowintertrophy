@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../lib/i18n';
+import { site } from '../../data/site';
+
+// Unofficial English summary of the 2026 Regolamento. Each point cites its article.
+// Keep in sync with src/content/regulations/regolamento-2026.md — the Italian text prevails.
+const sections: { title: string; art: string; points: string[] }[] = [
+  {
+    title: 'Who can enter',
+    art: 'Art. 3, 5',
+    points: [
+      'FCI and UCI licence holders.',
+      'Riders aged 18+ who are members of an Italian sports-promotion body with an FCI agreement.',
+      `Unlicensed riders aged 18+ with an Italian competitive-sport medical certificate for cycling (issued by a CONI-recognised centre), via an FCI day licence (€${site.fees.dayLicence} on top of the entry fee). Day licences are limited: book at least ten days ahead.`,
+    ],
+  },
+  {
+    title: 'Entries',
+    art: 'Art. 6',
+    points: [
+      'Online only via ENDU, by 24:00 on the Thursday before the race. No on-site entries or cash payments.',
+      `Fees: €${site.fees.adult} (licensed adults & e-bike), €${site.fees.youth} (Esordienti & Allievi), chip hire included. Non-refundable.`,
+      'Entries may close early if the field limit is reached. FCI riders must also register on the fattore K system.',
+      'Licence check at the race office: one person per team collects plates, frame stickers and chips. Timing chip on the right fork leg; losing it costs €100 plus costs.',
+    ],
+  },
+  {
+    title: 'Start order',
+    art: 'Art. 7',
+    points: [
+      'Riders start by category in reverse ranking order (women from the lowest number). Order: e-bike women, e-bike men, youth women, master women, Esordienti, Allievi, Masters 10→1, ELMT, Juniors, open women, open men.',
+    ],
+  },
+  {
+    title: 'Bike & e-bike',
+    art: 'Art. 8.1–8.2',
+    points: [
+      'Frame and wheels may not be changed during the race. DH bikes are not allowed. Bar ends must be plugged. Mixed wheel sizes are allowed.',
+      'E-bikes: production catalogue models only, max 0.25 kW rated power, assistance cut at 25 km/h, original software, one battery for the whole race unless authorised. Spot checks possible; non-compliant bikes can be excluded.',
+    ],
+  },
+  {
+    title: 'Mandatory kit',
+    art: 'Art. 8.3–8.4',
+    points: [
+      'On special stages: full-face helmet or helmet with chin guard (removable allowed), fastened, with visor. A lighter helmet is allowed on liaisons.',
+      'Knee pads, certified back protector, jersey over protection, glasses or goggles. Elbow pads mandatory for Esordienti.',
+      'No radios or audio devices. A mobile phone is allowed. Action cams are allowed if safely mounted, with a signed waiver.',
+    ],
+  },
+  {
+    title: 'Course & racing',
+    art: 'Art. 9–12',
+    points: [
+      'The course is announced on the Friday of the week before the race and fully marked at least 24 hours before the start for practice. Riding special stages on race day is forbidden.',
+      'Cutting the course, even unintentionally, means disqualification. Riders must be self-sufficient; outside help only in the paddock or at time controls where provided.',
+      'Result = sum of special-stage times plus time-control penalties (60 s per minute or part of a minute late). More than 20 minutes late at a stage start means exclusion.',
+      'Uplifts are generally allowed unless stated otherwise for a race. Liaisons are on open roads: traffic rules apply.',
+    ],
+  },
+  {
+    title: 'Points & standings',
+    art: 'Art. 14–15',
+    points: [
+      'Points per round: 200, 160, 140, 125, 110, 95, 90, 85, 80, 75, 70 for places 1–11, then one point less per place.',
+      'Final awards: top 3 per category (categories awarded in at least 4 rounds), top 5 overall (women, men, e-bike women, e-bike men), top 3 teams. A team’s round score is the sum of its top 5 riders.',
+    ],
+  },
+  {
+    title: 'Protests & conduct',
+    art: 'Art. 16, 18',
+    points: [
+      'Written protests to the jury president, with the required fee, within 30 minutes of the full results being posted.',
+      'Slower riders must let faster riders pass. Help injured riders and alert marshals. Riders who retire must inform race control.',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Rules – English summary"
+  description="Unofficial English summary of the 2026 Enduro Winter Trophy regulations: eligibility, entries, e-bikes, mandatory kit, course rules and points. The Italian text is the only official version."
+  lang="en"
+  alternates={{ it: '/regolamento/', en: '/en/rules/' }}
+  current="rules"
+>
+  <PageHero
+    kicker="2026 regulations"
+    title="Rules"
+    lede="A plain-English summary for international riders. It is not a translation: the official regulations are published in Italian only, and they prevail."
+    crumbs={[{ label: 'Home', href: '/en/' }, { label: 'Rules' }]}
+  >
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/regolamento/" hreflang="it" class="btn btn-primary">
+        Official regulations (Italian)
+        <Icon name="arrow" size={18} class="arrow" />
+      </a>
+      <a href={site.fci.regulations} rel="noopener" class="btn btn-ghost">
+        FCI off-road rules
+        <Icon name="external" size={18} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="surface-paper">
+    <div class="container-x py-16 md:py-24">
+      <div class="grid gap-px bg-rule-light md:grid-cols-2">
+        {
+          sections.map((s) => (
+            <section class="bg-paper py-8 md:p-8">
+              <p class="label text-oro-deep">{s.art}</p>
+              <h2 class="heading mt-2 text-3xl uppercase">{s.title}</h2>
+              <ul class="mt-4 space-y-3 text-graphite">
+                {s.points.map((p) => (
+                  <li class="flex gap-3">
+                    <span class="mt-2.5 h-0.5 w-3 shrink-0 bg-oro-deep" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+      <p class="mt-10 max-w-3xl text-sm text-graphite">
+        Questions? E-mail <a class="link text-ink" href={`mailto:${site.email}`}>{site.email}</a>. See also
+        <a class="link text-ink" href={href('championship', 'en')}>categories</a> and
+        <a class="link text-ink" href={href('entries', 'en')}>how to enter</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,44 @@
+---
+/**
+ * Editorial section header: mono index label + condensed display title,
+ * optional action link aligned right on desktop.
+ */
+import Icon from './Icon.astro';
+interface Props {
+  index?: string;
+  kicker?: string;
+  title: string;
+  id?: string;
+  size?: 'lg' | 'md' | 'sm';
+  as?: 'h1' | 'h2' | 'h3';
+  action?: { label: string; href: string };
+  class?: string;
+  /** Surface the header sits on – picks an accessible accent colour. */
+  tone?: 'dark' | 'light';
+}
+const { index, kicker, title, id, size = 'md', as: Tag = 'h2', action, class: cls, tone = 'dark' } = Astro.props;
+const sizeCls = { lg: 'display-lg', md: 'display-md', sm: 'display-sm' }[size];
+---
+
+<div class:list={['flex flex-col gap-6 md:flex-row md:items-end md:justify-between', cls]}>
+  <div>
+    {
+      (index || kicker) && (
+        <p class:list={['label mb-4 flex items-center gap-3', tone === 'light' ? 'text-graphite' : 'text-mist']}>
+          {index && <span class={tone === 'light' ? 'text-oro-deep' : 'text-oro'}>{index}</span>}
+          {index && kicker && <span aria-hidden="true" class="h-px w-8 bg-current opacity-50" />}
+          {kicker && <span>{kicker}</span>}
+        </p>
+      )
+    }
+    <Tag id={id} class:list={['display', sizeCls]}>{title}</Tag>
+  </div>
+  {
+    action && (
+      <a href={action.href} class="heading group inline-flex shrink-0 items-center gap-2 text-lg uppercase">
+        <span class="link">{action.label}</span>
+        <Icon name="arrow" class="transition-transform group-hover:translate-x-1" />
+      </a>
+    )
+  }
+</div>
