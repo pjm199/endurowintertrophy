@@ -109,6 +109,7 @@ const eventsLd = events.map((e) => ({
   lang={lang}
   alternates={{ it: '/', en: '/en/' }}
   ogImage={heroPhoto}
+  showFooter={false}
   jsonLd={[
     { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: `${site.url}/`, inLanguage: it ? 'it-IT' : 'en-GB' },
     ...eventsLd,
@@ -187,6 +188,7 @@ const eventsLd = events.map((e) => ({
     </div>
   </section>
 
+  {/*
   {
     next && open && (
       <TapeBand
@@ -201,7 +203,9 @@ const eventsLd = events.map((e) => ({
       />
     )
   }
+  */}
 
+  {/*
   <!-- ============ WHAT IS EWT ============ -->
   <section class="surface-light topo" aria-labelledby="about-title">
     <div class="container-x py-20 md:py-28">
@@ -476,4 +480,5 @@ const eventsLd = events.map((e) => ({
       </ul>
     </div>
   </section>
+  */}
 </BaseLayout>

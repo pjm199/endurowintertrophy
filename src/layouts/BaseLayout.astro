@@ -21,6 +21,8 @@ interface Props {
   noindex?: boolean;
   /** Section key highlighted in the nav. */
   current?: string;
+  /** Set false to hide the footer (home page). */
+  showFooter?: boolean;
 }
 
 const {
@@ -33,6 +35,7 @@ const {
   jsonLd = [],
   noindex = false,
   current,
+  showFooter = true,
 } = Astro.props;
 
 const t = useTranslations(lang);
@@ -98,16 +101,63 @@ const orgLd = {
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body class="min-h-dvh flex flex-col">
+    {/*
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-oro focus:px-4 focus:py-3 focus:text-ink focus:font-bold"
       >{t('skip')}</a
     >
+    */}
     <Header lang={lang} alternates={alternates} current={current} />
     <main id="main" class="flex-1" tabindex="-1">
       <slot />
     </main>
+    {showFooter && <Footer lang={lang} />}
+    {/* Home: footer commentato
     <Footer lang={lang} />
+    */}
+
+    <script is:inline>
+      // Link disabilitati: blocca click, tastiera e menu contestuale senza togliere gli href.
+      document.addEventListener(
+        'click',
+        (event) => {
+          const link = event.target instanceof Element ? event.target.closest('a') : null;
+          if (link) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        true,
+      );
+      document.addEventListener(
+        'auxclick',
+        (event) => {
+          const link = event.target instanceof Element ? event.target.closest('a') : null;
+          if (link) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        true,
+      );
+      document.querySelectorAll('a').forEach((link) => {
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('tabindex', '-1');
+      });
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const link = event.target instanceof Element ? event.target.closest('a') : null;
+          if (link) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        true,
+      );
+    </script>
 
     <script>
       // Progressive enhancement only: the site is fully usable without JS.
